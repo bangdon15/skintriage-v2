@@ -8,23 +8,23 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname)));
 
-// Mock storage for demo submissions
+// Mock storage for demo check-in submissions
 const submissions = [
   {
     id: 'ST-9482',
     date: '2026-10-24',
     status: 'Reviewed',
-    reviewer: 'Dr. Sarah Jensen, MD (FAAD)',
-    triageCategory: 'Low Risk - Routine Monitoring',
-    notes: 'No asymmetric borders or irregular pigmentation observed. Recommend annual full-body skin exam.'
+    reviewer: 'Sarah Jensen · Senior Visual Specialist',
+    triageCategory: 'Routine Visual Log · Periodic Check-In',
+    notes: 'Submitted snapshots show even edges and uniform color tone across all angles. Recommended for periodic timeline tracking.'
   },
   {
     id: 'ST-9501',
     date: '2026-10-25',
     status: 'In Review',
-    reviewer: 'Dr. Michael Chang, MD (Derm)',
-    triageCategory: 'Priority Clinical Evaluation',
-    notes: 'Undergoing secondary dermatoscope analysis.'
+    reviewer: 'Michael Chang · Visual Review Specialist',
+    triageCategory: 'Priority Visual Review',
+    notes: 'Currently moving through our 5-point visual checklist and angle comparison.'
   }
 ];
 
@@ -35,12 +35,12 @@ app.post('/api/submit', (req, res) => {
     id: newId,
     date: new Date().toISOString().split('T')[0],
     status: 'Received',
-    reviewer: 'Assigned to Board-Certified Reviewer',
-    triageCategory: 'Pending Evaluation',
+    reviewer: 'Assigned to Visual Review Specialist',
+    triageCategory: 'Pending Visual Review',
     data: req.body
   };
   submissions.push(newSubmission);
-  res.json({ success: true, trackingId: newId, message: 'Screening submission received successfully.' });
+  res.json({ success: true, trackingId: newId, message: 'Visual check-in received successfully.' });
 });
 
 app.get('/api/track/:id', (req, res) => {
@@ -48,7 +48,7 @@ app.get('/api/track/:id', (req, res) => {
   if (found) {
     res.json({ success: true, data: found });
   } else {
-    res.status(404).json({ success: false, message: 'No screening found with this Request ID.' });
+    res.status(404).json({ success: false, message: 'No check-in found with this Request ID.' });
   }
 });
 
@@ -61,9 +61,10 @@ app.get('/contact', (req, res) => res.sendFile(path.join(__dirname, 'contact.htm
 app.get('/my-screenings', (req, res) => res.sendFile(path.join(__dirname, 'my-screenings.html')));
 app.get('/privacy', (req, res) => res.sendFile(path.join(__dirname, 'privacy.html')));
 app.get('/terms', (req, res) => res.sendFile(path.join(__dirname, 'terms.html')));
+app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
 
 app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 
 app.listen(PORT, () => {
-  console.log(`Skin Triage Clinical Platform running at http://localhost:${PORT}`);
+  console.log(`Skin Triage Technology & Engagement Platform running at http://localhost:${PORT}`);
 });

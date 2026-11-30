@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Skin Triage Admin</title>
+  <meta name="description" content="Skin Triage Admin Portal" />
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="stylesheet" href="index.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <style>
+    body {
+      background: var(--bg-subtle);
+      min-height: 100vh;
+    }
+
+    /* Sign-In Screen */
+    .admin-login-shell {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background:
+        radial-gradient(circle at 80% 20%, rgba(32, 196, 178, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 15% 80%, rgba(2, 132, 199, 0.25) 0%, transparent 50%),
+        linear-gradient(135deg, #041527 0%, #0B253E 55%, #0F3554 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .admin-login-shell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+    .admin-login-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 420px;
+      background: #FFFFFF;
+      border-radius: var(--radius-xl);
+      padding: 2.5rem 2.25rem;
+      box-shadow: var(--shadow-xl);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .admin-shield-badge {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 1rem auto;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--brand-teal-500), var(--brand-cyan-500));
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(0, 168, 150, 0.28);
+    }
+
+    /* Admin Header & Tabs */
+    .admin-topbar {
+      background: var(--brand-navy-950);
+      color: #FFFFFF;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 60;
+    }
+    .admin-topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.9rem 0;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .admin-demo-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      padding: 0.22rem 0.55rem;
+      border-radius: 6px;
+      background: #DC2626;
+      color: #FFFFFF;
+    }
+    .admin-tabs-bar {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-light);
+      position: sticky;
+      top: 63px;
+      z-index: 50;
+      overflow-x: auto;
+    }
+    .admin-tabs-list {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.65rem 0;
+      min-width: max-content;
+    }
+    .admin-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.55rem 0.95rem;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .admin-tab-btn:hover {
+      background: var(--bg-muted);
+      color: var(--brand-navy-900);
+    }
+    .admin-tab-btn.active {
+      background: var(--brand-cyan-50);
+      color: var(--brand-navy-900);
+      border-color: var(--border-clinical);
+    }
+    .admin-count-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      background: var(--brand-teal-500);
+      color: #FFFFFF;
+    }
+
+    /* Admin Content & Cards */
+    .admin-main {
+      padding: 2rem 0 4.5rem 0;
+    }
+    .admin-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .admin-kpi-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem 1.5rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .admin-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+    .admin-card-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .admin-table-wrap {
+      overflow-x: auto;
+    }
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+    .admin-table th {
+      background: var(--bg-subtle);
+      padding: 0.75rem 1.25rem;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border-light);
+      white-space: nowrap;
+    }
+    .admin-table td {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      vertical-align: middle;
+    }
+    .admin-table tr:last-child td {
+      border-bottom: none;
+    }
+    .admin-table tbody tr:hover {
+      background: #FAFBFD;
+    }
+
+    /* Switch Toggle */
+    .admin-switch {
+      position: relative;
+      display: inline-block;
+      width: 42px;
+      height: 24px;
+    }
+    .admin-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .admin-switch-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #CBD5E1;
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+    .admin-switch-slider::before {
+      content: "";
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: #FFFFFF;
+      border-radius: 50%;
+      transition: 0.2s;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .admin-switch input:checked + .admin-switch-slider {
+      background: var(--brand-teal-500);
+    }
+    .admin-switch input:checked + .admin-switch-slider::before {
+      transform: translateX(18px);
+    }
+
+    /* Toast */
+    .admin-toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 200;
+      background: var(--brand-navy-950);
+      color: #FFFFFF;
+      padding: 0.9rem 1.25rem;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      border-left: 4px solid var(--brand-teal-400);
+      font-size: 0.875rem;
+      max-width: 360px;
+      display: none;
+    }
+    .admin-toast.show {
+      display: block;
+    }
+
+    @media (max-width: 960px) {
+      .admin-kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 560px) {
+      .admin-kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       1. ADMIN PORTAL SIGN-IN VIEW
+       ========================================================================= -->
+  <section class="admin-login-shell" id="admin-login-view">
+    <div class="admin-login-card">
+      <div style="text-align:center; margin-bottom:1.75rem;">
+        <div class="admin-shield-badge">
+          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h1 style="font-size:1.5rem; color:var(--brand-navy-900); margin-bottom:0.25rem;">Admin Portal</h1>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin:0;">Sign in with your admin credentials</p>
+      </div>
+
+      <form id="admin-login-form" onsubmit="handleAdminLogin(event)">
+        <div class="form-group">
+          <label class="form-label" for="email">Email</label>
+          <input type="email" id="email" class="form-input" required placeholder="admin@skintriage.org" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input type="password" id="password" class="form-input" required placeholder="••••••••" />
+        </div>
+        <p id="admin-login-error" style="display:none; font-size:0.85rem; color:#DC2626; margin-bottom:0.75rem;"></p>
+        <button type="submit" id="admin-signin-btn" class="btn-primary" style="width:100%; justify-content:center; padding:0.85rem; border-radius:var(--radius-md); font-size:0.95rem;">
+          Sign In
+        </button>
+      </form>
+
+      <div style="margin-top:1.25rem; padding-top:1rem; border-top:1px solid var(--border-light); display:flex; justify-content:space-between; align-items:center; font-size:0.8rem; color:var(--text-muted);">
+        <span>Demo preview ready</span>
+        <a href="/" style="color:var(--brand-teal-600); font-weight:600;">← Back to Site</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       2. ADMIN DASHBOARD VIEW
+       ========================================================================= -->
+  <div id="admin-dashboard-view" style="display:none;">
+    <!-- Top Header -->
+    <header class="admin-topbar">
+      <div class="container admin-topbar-inner">
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <svg aria-hidden="true" width="22" height="22" color="var(--brand-teal-400)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span style="font-weight:800; font-size:1.1rem; letter-spacing:-0.01em;">Skin Triage Admin</span>
+          <span class="admin-demo-badge" id="demo-mode-badge">DEMO</span>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <a href="/" class="btn-ghost" style="color:#CBD5E1; font-size:0.85rem; padding:0.45rem 0.85rem;">View Site</a>
+          <button type="button" class="btn-secondary" onclick="handleAdminSignOut()" style="background:rgba(255,255,255,0.1); color:#FFFFFF; border-color:rgba(255,255,255,0.2); padding:0.45rem 1rem; font-size:0.85rem;">
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="admin-tabs-bar" aria-label="Admin Navigation">
+      <div class="container">
+        <div class="admin-tabs-list" role="tablist">
+          <button type="button" class="admin-tab-btn active" data-tab="overview" onclick="switchAdminTab('overview', this)">Overview</button>
+          <button type="button" class="admin-tab-btn" data-tab="applications" onclick="switchAdminTab('applications', this)">
+            New Applications <span class="admin-count-pill" id="apps-count-pill">2</span>
+          </button>
+          <button type="button" class="admin-tab-btn" data-tab="map" onclick="switchAdminTab('map', this)">Map</button>
+          <button type="button" class="admin-tab-btn" data-tab="submissions" onclick="switchAdminTab('submissions', this)">Submissions</button>
+          <button type="button" class="admin-tab-btn" data-tab="dermatologists" onclick="switchAdminTab('dermatologists', this)">Dermatologists</button>
+          <button type="button" class="admin-tab-btn" data-tab="users" onclick="switchAdminTab('users', this)">Users</button>
+          <button type="button" class="admin-tab-btn" data-tab="practices" onclick="switchAdminTab('practices', this)">Practices</button>
+          <button type="button" class="admin-tab-btn" data-tab="email-list" onclick="switchAdminTab('email-list', this)">Email List</button>
+          <button type="button" class="admin-tab-btn" data-tab="settings" onclick="switchAdminTab('settings', this)">Settings</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Workspace -->
+    <main class="container admin-main">
+
+      <!-- TAB: OVERVIEW -->
+      <section id="tab-overview" class="admin-tab-panel">
+        <div class="admin-kpi-grid">
+          <div class="admin-kpi-card">
+            <div>
+              <small style="color:var(--text-muted); font-size:0.75rem; font-weight:700; text-transform:uppercase;">Submissions</small>
+              <div style="font-size:2rem; font-weight:800; color:var(--brand-navy-900); margin-top:0.25rem;">148</div>
+              <small style="color:var(--brand-teal-600); font-weight:600;">+12 this week</small>
+            </div>
+            <div style="width:40px; height:40px; border-radius:10px; background:var(--brand-cyan-50); color:var(--brand-teal-600); display:flex; align-items:center; justify-content:center;">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+          </div>
+
+          <div class="admin-kpi-card">
+            <div>
+              <small style="color:var(--text-muted); font-size:0.75rem; font-weight:700; text-transform:uppercase;">New Applications</small>
+              <div style="font-size:2rem; font-weight:800; color:#D97706; margin-top:0.25rem;" id="kpi-pending-count">2</div>
+              <small style="color:var(--text-muted);">Waiting for review</small>
+            </div>
+            <div style="width:40px; height:40px; border-radius:10px; background:#FEF3C7; color:#D97706; display:flex; align-items:center; justify-content:center;">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+          </div>
+
+          <div class="admin-kpi-card">
+            <div>
+              <small style="color:var(--text-muted); font-size:0.75rem; font-weight:700; text-transform:uppercase;">Dermatologists</small>
+              <div style="font-size:2rem; font-weight:800; color:var(--brand-navy-900); margin-top:0.25rem;">19</div>
+              <small style="color:var(--brand-teal-600); font-weight:600;">Active reviewers</small>
+            </div>
+            <div style="width:40px; height:40px; border-radius:10px; background:var(--brand-cyan-50); color:var(--brand-navy-900); display:flex; align-items:center; justify-content:center;">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            </div>
+          </div>
+
+          <div class="admin-kpi-card">
+            <div>
+              <small style="color:var(--text-muted); font-size:0.75rem; font-weight:700; text-transform:uppercase;">Practices</small>
+              <div style="font-size:2rem; font-weight:800; color:var(--brand-navy-900); margin-top:0.25rem;" id="kpi-practices-count">3</div>
+              <small style="color:var(--text-muted);">Onboarded groups</small>
+            </div>
+            <div style="width:40px; height:40px; border-radius:10px; background:var(--bg-muted); color:var(--brand-navy-900); display:flex; align-items:center; justify-content:center;">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <div>
+              <h2 style="font-size:1.15rem; margin:0;">Recent Platform Activity</h2>
+              <small style="color:var(--text-muted);">Latest submissions and provider onboarding updates</small>
+            </div>
+            <button type="button" class="btn-secondary" style="padding:0.45rem 1rem; font-size:0.825rem;" onclick="switchAdminTab('applications', document.querySelector('[data-tab=applications]'))">
+              Review New Applications →
+            </button>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Event</th>
+                  <th>Details</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Submission #ST-9501</strong></td>
+                  <td>Priority review assigned to Dr. Michael Chang</td>
+                  <td><span class="status-badge pending">In Review</span></td>
+                  <td>Oct 25, 2026</td>
+                </tr>
+                <tr>
+                  <td><strong>Submission #ST-9482</strong></td>
+                  <td>Reviewed by Dr. Sarah Jensen, MD (FAAD)</td>
+                  <td><span class="status-badge reviewed">Reviewed</span></td>
+                  <td>Oct 24, 2026</td>
+                </tr>
+                <tr>
+                  <td><strong>New Application</strong></td>
+                  <td>Dr. Elena Rostova, MD · Bay Area Dermatology</td>
+                  <td><span class="status-badge pending">Pending Approval</span></td>
+                  <td>Oct 24, 2026</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: NEW APPLICATIONS -->
+      <section id="tab-applications" class="admin-tab-panel" style="display:none;">
+        <!-- Practices waiting for a reviewing professional -->
+        <div class="admin-card" id="waiting-practices-card">
+          <div class="admin-card-header">
+            <div>
+              <h2 style="font-size:1.1rem; margin:0;">Practices waiting for a reviewing professional</h2>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin:0.25rem 0 0 0;">
+                These practices signed up with a manager who doesn't review cases. Approve a practice to let its manager sign in. They'll get an email with a button to log in.
+              </p>
+            </div>
+          </div>
+          <div id="waiting-practices-list" style="padding:1rem 1.5rem;"></div>
+        </div>
+
+        <!-- Pending Provider Applications -->
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <div>
+              <h2 style="font-size:1.15rem; margin:0;">New Applications</h2>
+              <p id="apps-subtitle" style="font-size:0.85rem; color:var(--text-muted); margin:0.2rem 0 0 0;">2 providers are waiting for your review.</p>
+            </div>
+            <button type="button" class="btn-secondary" style="padding:0.45rem 1rem; font-size:0.85rem;" onclick="showToast('Application list refreshed.')">Refresh</button>
+          </div>
+          <div id="apps-table-container" class="admin-table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- TAB: MAP -->
+      <section id="tab-map" class="admin-tab-panel" style="display:none;">
+        <div style="display:flex; align-items:center; gap:1.5rem; margin-bottom:0.85rem; flex-wrap:wrap;">
+          <label for="show-derms" style="display:inline-flex; align-items:center; gap:0.5rem; cursor:pointer; font-size:0.875rem; font-weight:600; color:var(--brand-navy-900);">
+            <span class="admin-switch">
+              <input type="checkbox" id="show-derms" checked onchange="updateAdminMapLayers()" />
+              <span class="admin-switch-slider"></span>
+            </span>
+            <span style="display:inline-block; width:12px; height:12px; border-radius:999px; background:hsl(205, 100%, 45%);"></span>
+            <span>Dermatologists</span>
+          </label>
+
+          <label for="show-subs" style="display:inline-flex; align-items:center; gap:0.5rem; cursor:pointer; font-size:0.875rem; font-weight:600; color:var(--brand-navy-900);">
+            <span class="admin-switch">
+              <input type="checkbox" id="show-subs" checked onchange="updateAdminMapLayers()" />
+              <span class="admin-switch-slider"></span>
+            </span>
+            <span style="display:inline-block; width:12px; height:12px; border-radius:999px; background:hsl(0, 100%, 45%);"></span>
+            <span>Submissions</span>
+          </label>
+        </div>
+
+        <div id="admin-leaflet-map" style="height:600px; border-radius:var(--radius-lg); overflow:hidden; border:1px solid var(--border-light); box-shadow:var(--shadow-sm); background:#E2E8F0;"></div>
+      </section>
+
+      <!-- TAB: SUBMISSIONS -->
+      <section id="tab-submissions" class="admin-tab-panel" style="display:none;">
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <div>
+              <h2 style="font-size:1.15rem; margin:0;">Submissions</h2>
+              <small style="color:var(--text-muted);">Track all incoming screening submissions and review statuses</small>
+            </div>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Request ID</th>
+                  <th>Submitted</th>
+                  <th>Region</th>
+                  <th>Assigned Reviewer</th>
+                  <th>Category</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>#ST-9482</strong></td>
+                  <td>2026-10-24</td>
+                  <td>California</td>
+                  <td>Dr. Sarah Jensen, MD (FAAD)</td>
+                  <td>Low Risk - Routine Monitoring</td>
+                  <td><span class="status-badge reviewed">Reviewed</span></td>
+                </tr>
+                <tr>
+                  <td><strong>#ST-9501</strong></td>
+                  <td>2026-10-25</td>
+                  <td>California</td>
+                  <td>Dr. Michael Chang, MD (Derm)</td>
+                  <td>Priority Clinical Evaluation</td>
+                  <td><span class="status-badge pending">In Review</span></td>
+                </tr>
+                <tr>
+                  <td><strong>#ST-9502</strong></td>
+                  <td>2026-10-26</td>
+                  <td>New York</td>
+                  <td>Unassigned Queue</td>
+                  <td>Pending Evaluation</td>
+                  <td><span class="status-badge pending">Received</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: DERMATOLOGISTS -->
+      <section id="tab-dermatologists" class="admin-tab-panel" style="display:none;">
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <div>
+              <h2 style="font-size:1.15rem; margin:0;">Dermatologists</h2>
+              <small style="color:var(--text-muted);">Each clinician also needs their own switch on to receive new submissions.</small>
+            </div>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Practice</th>
+                  <th>License</th>
+                  <th>New submissions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Dr. Sarah Jensen, MD</strong></td>
+                  <td>Silicon Valley Dermatology Group</td>
+                  <td>CA-MD-88412</td>
+                  <td>
+                    <label class="admin-switch" aria-label="New submissions for Dr. Sarah Jensen">
+                      <input type="checkbox" checked onchange="showToast('Updated submission status for Dr. Sarah Jensen.')" />
+                      <span class="admin-switch-slider"></span>
+                    </label>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Dr. Michael Chang, MD</strong></td>
+                  <td>Silicon Valley Dermatology Group</td>
+                  <td>CA-MD-90241</td>
+                  <td>
+                    <label class="admin-switch" aria-label="New submissions for Dr. Michael Chang">
+                      <input type="checkbox" checked onchange="showToast('Updated submission status for Dr. Michael Chang.')" />
+                      <span class="admin-switch-slider"></span>
+                    </label>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: USERS -->
+      <section id="tab-users" class="admin-tab-panel" style="display:none;">
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <div>
+              <h2 style="font-size:1.15rem; margin:0;">Users</h2>
+              <small style="color:var(--text-muted);">Registered consumer accounts</small>
+            </div>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Email</th>
+                  <th>State</th>
+                  <th>Screenings</th>
+                  <th>Last Active</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>jane.doe@example.com</td>
+                  <td>CA</td>
+                  <td>2</td>
+                  <td>Oct 25, 2026</td>
+                </tr>
+                <tr>
+                  <td>robert.m@example.com</td>
+                  <td>CA</td>
+                  <td>1</td>
+                  <td>Oct 24, 2026</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: PRACTICES -->
+      <section id="tab-practices" class="admin-tab-panel" style="display:none;">
+        <!-- Practices List View -->
+        <div id="practices-list-view" class="admin-card">
+          <div class="admin-card-header">
+            <div>
+              <h2 style="font-size:1.15rem; margin:0;" id="practices-count-label">3 practices</h2>
+            </div>
+            <button type="button" class="btn-primary" style="padding:0.55rem 1.15rem; font-size:0.875rem;" onclick="openOnboardPracticeModal()">
+              Onboard practice
+            </button>
+          </div>
+          <div id="practices-table-wrap" class="admin-table-wrap"></div>
+        </div>
+
+        <!-- Practice Detail View -->
+        <div id="practice-detail-view" style="display:none;">
+          <button type="button" class="btn-ghost" style="margin-bottom:1rem; padding-left:0;" onclick="closePracticeDetail()">
+            ← Back to practices
+          </button>
+
+          <div class="admin-card">
+            <div class="admin-card-header">
+              <div>
+                <h2 id="detail-practice-name" style="font-size:1.35rem; margin:0;">Practice Name</h2>
+                <small id="detail-practice-address" style="color:var(--text-muted);">Address</small>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.75rem;">
+                <span style="font-size:0.85rem; font-weight:600;">New submissions</span>
+                <label class="admin-switch" aria-label="New submissions toggle">
+                  <input type="checkbox" id="detail-practice-toggle" onchange="toggleDetailPracticeSubmissions(this.checked)" />
+                  <span class="admin-switch-slider"></span>
+                </label>
+              </div>
+            </div>
+            <div style="padding:1.25rem 1.5rem; background:var(--bg-subtle); border-bottom:1px solid var(--border-light); font-size:0.85rem; color:var(--text-secondary);">
+              While paused, end users in this practice's area see the no-coverage message and waitlist. Each clinician also needs their own switch on (Dermatologists tab).
+            </div>
+            <div style="padding:1.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+              <div>
+                <strong style="display:block; color:var(--brand-navy-900);">Operations Login</strong>
+                <small style="color:var(--text-muted);">Manage non-reviewing practice manager access</small>
+              </div>
+              <button type="button" class="btn-secondary" style="padding:0.5rem 1rem; font-size:0.85rem;" onclick="openOpsLoginModal()">
+                Add operations login
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: EMAIL LIST -->
+      <section id="tab-email-list" class="admin-tab-panel" style="display:none;">
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <div>
+              <h2 style="font-size:1.15rem; margin:0;">Email List</h2>
+              <small style="color:var(--text-muted);">Coverage waitlist &amp; newsletter subscribers</small>
+            </div>
+            <button type="button" class="btn-secondary" style="padding:0.45rem 1rem; font-size:0.85rem;" onclick="showToast('Waitlist CSV exported.')">Export CSV</button>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Email</th>
+                  <th>ZIP Code</th>
+                  <th>Source</th>
+                  <th>Joined</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>alex.waitlist@example.com</td>
+                  <td>33101</td>
+                  <td>No-Coverage Waitlist</td>
+                  <td>Oct 23, 2026</td>
+                </tr>
+                <tr>
+                  <td>maria.s@example.com</td>
+                  <td>60611</td>
+                  <td>No-Coverage Waitlist</td>
+                  <td>Oct 21, 2026</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: SETTINGS -->
+      <section id="tab-settings" class="admin-tab-panel" style="display:none;">
+        <div style="max-width:680px; display:flex; flex-direction:column; gap:1.25rem;">
+
+          <!-- Environment Mode -->
+          <div class="admin-card" id="env-mode-card" style="border-color:#FCA5A5; margin-bottom:0;">
+            <div class="admin-card-header" style="border-bottom:none; padding-bottom:0.5rem;">
+              <div>
+                <h2 style="font-size:1rem; margin:0; display:flex; align-items:center; gap:0.5rem; color:var(--brand-navy-900);">
+                  <span id="env-warn-icon" style="color:#DC2626;">⚠</span>
+                  Environment Mode
+                </h2>
+                <p style="font-size:0.85rem; color:var(--text-muted); margin:0.25rem 0 0 0;">
+                  In Demo mode, you can delete dermatologists, submissions, and other data. Live mode disables all destructive actions.
+                </p>
+              </div>
+            </div>
+            <div style="padding:0.75rem 1.5rem 1.35rem 1.5rem; display:flex; align-items:center; gap:0.75rem;">
+              <label class="admin-switch" aria-label="Toggle Environment Mode">
+                <input type="checkbox" id="settings-demo-toggle" checked onchange="toggleDemoBadge(this.checked)" />
+                <span class="admin-switch-slider"></span>
+              </label>
+              <span id="env-mode-label" style="font-size:0.875rem; font-weight:700; color:#DC2626;">Demo Mode</span>
+            </div>
+          </div>
+
+          <!-- Assignment Radius -->
+          <div class="admin-card" style="margin-bottom:0;">
+            <div class="admin-card-header" style="border-bottom:none; padding-bottom:0.5rem;">
+              <div>
+                <h2 style="font-size:1rem; margin:0; color:var(--brand-navy-900);">Assignment Radius</h2>
+                <p style="font-size:0.85rem; color:var(--text-muted); margin:0.25rem 0 0 0;">
+                  Max distance to consider a dermatologist eligible.
+                </p>
+              </div>
+            </div>
+            <div style="padding:0.75rem 1.5rem 1.35rem 1.5rem; display:flex; align-items:center; gap:1rem;">
+              <input type="range" id="radius-slider" min="1" max="50" step="1" value="50" style="flex:1; accent-color:var(--brand-teal-500);" oninput="syncRadius(this.value)" />
+              <input type="number" id="radius-number" min="1" max="50" value="50" class="form-input" style="width:82px; text-align:center;" oninput="syncRadius(this.value)" />
+              <span style="font-size:0.875rem; color:var(--text-muted);">miles</span>
+            </div>
+          </div>
+
+          <!-- Assignment Strategy -->
+          <div class="admin-card" style="margin-bottom:0;">
+            <div class="admin-card-header" style="border-bottom:none; padding-bottom:0.5rem;">
+              <div>
+                <h2 style="font-size:1rem; margin:0; color:var(--brand-navy-900);">Assignment Strategy</h2>
+                <p style="font-size:0.85rem; color:var(--text-muted); margin:0.25rem 0 0 0;">
+                  How submissions are distributed among dermatologists.
+                </p>
+              </div>
+            </div>
+            <div style="padding:0.5rem 1.5rem 1.35rem 1.5rem; display:flex; flex-direction:column; gap:0.9rem;">
+              <label style="display:flex; align-items:flex-start; gap:0.75rem; cursor:pointer;">
+                <input type="radio" name="assignment_strategy" value="closest" style="margin-top:0.25rem; accent-color:var(--brand-teal-500);" onchange="onStrategyChange(this.value)" />
+                <div>
+                  <div style="font-size:0.9rem; font-weight:600; color:var(--brand-navy-900);">Closest</div>
+                  <div style="font-size:0.8rem; color:var(--text-muted);">Always assign to the nearest dermatologist regardless of workload.</div>
+                </div>
+              </label>
+              <label style="display:flex; align-items:flex-start; gap:0.75rem; cursor:pointer;">
+                <input type="radio" name="assignment_strategy" value="balanced" checked style="margin-top:0.25rem; accent-color:var(--brand-teal-500);" onchange="onStrategyChange(this.value)" />
+                <div>
+                  <div style="font-size:0.9rem; font-weight:600; color:var(--brand-navy-900);">Balanced</div>
+                  <div style="font-size:0.8rem; color:var(--text-muted);">Weighted score of distance + current caseload. Best for most setups.</div>
+                </div>
+              </label>
+              <label style="display:flex; align-items:flex-start; gap:0.75rem; cursor:pointer;">
+                <input type="radio" name="assignment_strategy" value="round_robin" style="margin-top:0.25rem; accent-color:var(--brand-teal-500);" onchange="onStrategyChange(this.value)" />
+                <div>
+                  <div style="font-size:0.9rem; font-weight:600; color:var(--brand-navy-900);">Round Robin</div>
+                  <div style="font-size:0.8rem; color:var(--text-muted);">Assign to whoever has the fewest active cases within the radius.</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Max Active Cases per Dermatologist -->
+          <div class="admin-card" id="max-cases-card" style="margin-bottom:0;">
+            <div class="admin-card-header" style="border-bottom:none; padding-bottom:0.5rem;">
+              <div>
+                <h2 style="font-size:1rem; margin:0; color:var(--brand-navy-900);">Max Active Cases per Dermatologist</h2>
+                <p style="font-size:0.85rem; color:var(--text-muted); margin:0.25rem 0 0 0;">
+                  A provider at this cap won't receive new leads until cases are reviewed.
+                </p>
+              </div>
+            </div>
+            <div style="padding:0.5rem 1.5rem 1.35rem 1.5rem;">
+              <input type="number" id="max-active-cases" min="1" max="100" value="10" class="form-input" style="width:110px;" />
+            </div>
+          </div>
+
+          <!-- Workload Weight -->
+          <div class="admin-card" id="workload-weight-card" style="margin-bottom:0;">
+            <div class="admin-card-header" style="border-bottom:none; padding-bottom:0.5rem;">
+              <div>
+                <h2 style="font-size:1rem; margin:0; color:var(--brand-navy-900);">Workload Weight</h2>
+                <p style="font-size:0.85rem; color:var(--text-muted); margin:0.25rem 0 0 0;">
+                  How much caseload matters relative to distance when scoring.
+                </p>
+              </div>
+            </div>
+            <div style="padding:0.5rem 1.5rem 1.35rem 1.5rem;">
+              <input type="range" id="workload-slider" min="0" max="100" step="5" value="50" style="width:100%; accent-color:var(--brand-teal-500);" oninput="document.getElementById('workload-val-label').textContent = this.value + '%'" />
+              <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-muted); margin-top:0.4rem;">
+                <span>Favor Distance (0%)</span>
+                <strong id="workload-val-label" style="color:var(--brand-navy-900);">50%</strong>
+                <span>Favor Workload (100%)</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <button type="button" class="btn-primary" style="padding:0.75rem 1.75rem;" onclick="showToast('Settings saved')">
+              Save Settings
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       MODALS (Reject Application / Delete Practice / Add Operations Login)
+       ========================================================================= -->
+  <div class="modal-overlay" id="reject-modal" role="dialog" aria-modal="true" aria-labelledby="reject-modal-title">
+    <div class="modal-content-card">
+      <h3 id="reject-modal-title" style="font-size:1.25rem; color:var(--brand-navy-900); margin-bottom:0.5rem;">Reject application?</h3>
+      <p id="reject-modal-desc" style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:1.5rem;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:0.75rem;">
+        <button type="button" class="btn-secondary" onclick="closeModal('reject-modal')">Cancel</button>
+        <button type="button" class="btn-primary" style="background:#DC2626;" onclick="confirmRejectApp()">Reject application</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="delete-practice-modal" role="dialog" aria-modal="true" aria-labelledby="delete-practice-title">
+    <div class="modal-content-card">
+      <h3 id="delete-practice-title" style="font-size:1.25rem; color:var(--brand-navy-900); margin-bottom:0.5rem;">Delete practice</h3>
+      <p id="delete-practice-desc" style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:1.5rem;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:0.75rem;">
+        <button type="button" class="btn-secondary" onclick="closeModal('delete-practice-modal')">Cancel</button>
+        <button type="button" class="btn-primary" style="background:#DC2626;" onclick="confirmDeletePractice()">Delete practice</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="ops-login-modal" role="dialog" aria-modal="true" aria-labelledby="ops-modal-title">
+    <div class="modal-content-card">
+      <h3 id="ops-modal-title" style="font-size:1.25rem; color:var(--brand-navy-900); margin-bottom:0.25rem;">Add operations login</h3>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1.25rem;">Creates a sign-in with a temporary password shown once. No email is sent.</p>
+      <form id="ops-login-form" onsubmit="submitOpsLogin(event)">
+        <div class="form-group">
+          <label class="form-label" for="ops-email">Email</label>
+          <input type="email" id="ops-email" class="form-input" required placeholder="manager@practice.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ops-name">Manager name (optional)</label>
+          <input type="text" id="ops-name" class="form-input" placeholder="Alex Morgan" />
+        </div>
+        <div id="ops-temp-pass-box" style="display:none; background:var(--bg-subtle); border:1px solid var(--border-clinical); border-radius:var(--radius-md); padding:1rem; margin-bottom:1rem;">
+          <strong style="display:block; font-size:0.85rem; color:var(--brand-navy-900);">Temporary password</strong>
+          <small style="color:var(--text-muted); display:block; margin-bottom:0.5rem;">Shown only once. Share it privately.</small>
+          <code id="ops-temp-pass-val" style="font-size:1rem; font-weight:700; color:var(--brand-teal-600);">ST-Ops#9482!</code>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:0.75rem;">
+          <button type="button" class="btn-secondary" onclick="closeModal('ops-login-modal')">Cancel</button>
+          <button type="submit" class="btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="admin-toast" class="admin-toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // Sample state matching skintriage.org/admin data model
+    let pendingApps = [
+      {
+        id: 'app-1',
+        name: 'Dr. Elena Rostova, MD',
+        account_type: 'individual',
+        orgName: 'Bay Area Dermatology',
+        license_number: 'CA-MD-77410',
+        phone: '(415) 555-0192',
+        office_address: '450 Sutter St, San Francisco, CA',
+        created_at: '2026-10-24'
+      },
+      {
+        id: 'app-2',
+        name: 'Dr. Marcus Vance, DO',
+        account_type: 'organization',
+        orgName: 'Pacific Skin Partners',
+        license_number: 'CA-DO-61923',
+        phone: '(650) 555-0148',
+        office_address: '701 Welch Rd, Palo Alto, CA',
+        created_at: '2026-10-25'
+      }
+    ];
+
+    let waitingPractices = [
+      {
+        id: 'wp-1',
+        name: 'Coastal Dermatology Associates',
+        address: '1200 Ocean Ave, Santa Monica, CA',
+        created_at: '2026-10-24'
+      }
+    ];
+
+    let practices = [
+      {
+        id: 'prac-1',
+        name: 'Silicon Valley Dermatology Group',
+        address: '2400 Moorpark Ave, San Jose, CA',
+        offices: ['San Jose', 'Palo Alto'],
+        clinicians: 5,
+        accepting_submissions: true
+      },
+      {
+        id: 'prac-2',
+        name: 'Manhattan Skin Collective',
+        address: '880 Fifth Ave, New York, NY',
+        offices: ['Upper East Side'],
+        clinicians: 6,
+        accepting_submissions: true
+      },
+      {
+        id: 'prac-3',
+        name: 'Austin Skin Specialists',
+        address: '1010 W 40th St, Austin, TX',
+        offices: ['Central Austin', 'Round Rock'],
+        clinicians: 4,
+        accepting_submissions: false
+      }
+    ];
+
+    let rejectTargetId = null;
+    let deletePracticeId = null;
+    let activePracticeId = null;
+
+    function showToast(msg) {
+      const t = document.getElementById('admin-toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('admin-signin-btn');
+      btn.textContent = 'Signing in...';
+      btn.disabled = true;
+      setTimeout(() => {
+        document.getElementById('admin-login-view').style.display = 'none';
+        document.getElementById('admin-dashboard-view').style.display = 'block';
+        btn.textContent = 'Sign In';
+        btn.disabled = false;
+        renderApplications();
+        renderPractices();
+      }, 350);
+    }
+
+    function handleAdminSignOut() {
+      document.getElementById('admin-dashboard-view').style.display = 'none';
+      document.getElementById('admin-login-view').style.display = 'flex';
+    }
+
+    function switchAdminTab(tabId, btnEl) {
+      document.querySelectorAll('.admin-tab-panel').forEach(p => p.style.display = 'none');
+      document.getElementById(`tab-${tabId}`).style.display = 'block';
+      document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      if (tabId === 'map') {
+        setTimeout(initAdminMap, 50);
+      }
+    }
+
+    // Map Tab (Leaflet + OpenStreetMap matching skintriage.org/admin)
+    let adminMap = null;
+    let dermLayer = null;
+    let subLayer = null;
+
+    const mapDerms = [
+      { name: 'Dr. Sarah Jensen, MD', zip_code: '95128', latitude: 37.319, longitude: -121.931, submissionCount: 7 },
+      { name: 'Dr. Michael Chang, MD', zip_code: '94301', latitude: 37.4419, longitude: -122.143, submissionCount: 5 },
+      { name: 'Manhattan Skin Collective', zip_code: '10021', latitude: 40.768, longitude: -73.963, submissionCount: 6 },
+      { name: 'Austin Skin Specialists', zip_code: '78756', latitude: 30.308, longitude: -97.743, submissionCount: 4 }
+    ];
+
+    const mapSubs = [
+      { id: 'ST-9482', status: 'reviewed', latitude: 37.3382, longitude: -121.8863, created_at: '2026-10-24' },
+      { id: 'ST-9501', status: 'pending', latitude: 37.445, longitude: -122.161, created_at: '2026-10-25' },
+      { id: 'ST-9502', status: 'pending', latitude: 40.758, longitude: -73.9855, created_at: '2026-10-26' }
+    ];
+
+    function initAdminMap() {
+      if (typeof L === 'undefined') return;
+      const el = document.getElementById('admin-leaflet-map');
+      if (!el) return;
+      if (!adminMap) {
+        adminMap = L.map(el).setView([39.8, -98.5], 4);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(adminMap);
+        dermLayer = L.layerGroup().addTo(adminMap);
+        subLayer = L.layerGroup().addTo(adminMap);
+        updateAdminMapLayers();
+      } else {
+        adminMap.invalidateSize();
+      }
+    }
+
+    function updateAdminMapLayers() {
+      if (!adminMap || !dermLayer || !subLayer) return;
+      const showDerms = document.getElementById('show-derms')?.checked;
+      const showSubs = document.getElementById('show-subs')?.checked;
+
+      dermLayer.clearLayers();
+      subLayer.clearLayers();
+
+      const bounds = [];
+      if (showDerms) {
+        mapDerms.forEach(d => {
+          L.circle([d.latitude, d.longitude], {
+            radius: 80467,
+            color: 'hsl(205, 100%, 45%)',
+            fillOpacity: 0.08,
+            weight: 1
+          }).addTo(dermLayer);
+          L.marker([d.latitude, d.longitude]).addTo(dermLayer).bindPopup(`
+            <div style="font-size:13px">
+              <p style="font-weight:600;margin:0 0 4px">${d.name}</p>
+              <p style="margin:0">Zip: ${d.zip_code}</p>
+              <p style="margin:0">Assigned submissions: ${d.submissionCount}</p>
+            </div>
+          `);
+          bounds.push([d.latitude, d.longitude]);
+        });
+      }
+
+      if (showSubs) {
+        mapSubs.forEach(s => {
+          L.circleMarker([s.latitude, s.longitude], {
+            radius: 7,
+            color: '#FFFFFF',
+            weight: 2,
+            fillColor: 'hsl(0, 100%, 45%)',
+            fillOpacity: 0.95
+          }).addTo(subLayer).bindPopup(`
+            <div style="font-size:13px">
+              <p style="font-weight:600;margin:0 0 4px">Submission</p>
+              <p style="margin:0">Status: ${s.status}</p>
+              <p style="margin:0;color:#888">${new Date(s.created_at).toLocaleDateString()}</p>
+            </div>
+          `);
+          bounds.push([s.latitude, s.longitude]);
+        });
+      }
+
+      if (bounds.length > 0) {
+        adminMap.fitBounds(L.latLngBounds(bounds), { padding: [50, 50], maxZoom: 12 });
+      } else {
+        adminMap.setView([39.8, -98.5], 4);
+      }
+    }
+
+    function syncRadius(val) {
+      const n = Math.max(1, Math.min(50, Number(val) || 50));
+      document.getElementById('radius-slider').value = n;
+      document.getElementById('radius-number').value = n;
+    }
+
+    function onStrategyChange(strategy) {
+      document.getElementById('max-cases-card').style.display = strategy === 'closest' ? 'none' : 'block';
+      document.getElementById('workload-weight-card').style.display = strategy === 'balanced' ? 'block' : 'none';
+    }
+
+    function renderApplications() {
+      const pill = document.getElementById('apps-count-pill');
+      const kpi = document.getElementById('kpi-pending-count');
+      const sub = document.getElementById('apps-subtitle');
+      pill.textContent = pendingApps.length;
+      kpi.textContent = pendingApps.length;
+      sub.textContent = pendingApps.length === 0
+        ? 'No pending applications'
+        : `${pendingApps.length} ${pendingApps.length === 1 ? 'provider is' : 'providers are'} waiting for your review.`;
+
+      const waitingCard = document.getElementById('waiting-practices-card');
+      const waitingList = document.getElementById('waiting-practices-list');
+      if (waitingPractices.length === 0) {
+        waitingCard.style.display = 'none';
+      } else {
+        waitingCard.style.display = 'block';
+        waitingList.innerHTML = waitingPractices.map(w => `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; padding:0.75rem 0;">
+            <div>
+              <strong style="color:var(--brand-navy-900);">${w.name}</strong>
+              <div style="font-size:0.825rem; color:var(--text-muted);">${w.address}</div>
+            </div>
+            <button type="button" class="btn-primary" style="padding:0.45rem 1rem; font-size:0.825rem;" onclick="approveWaitingPractice('${w.id}')">Approve</button>
+          </div>
+        `).join('');
+      }
+
+      const container = document.getElementById('apps-table-container');
+      if (pendingApps.length === 0) {
+        container.innerHTML = `
+          <div style="padding:3rem 1.5rem; text-align:center;">
+            <strong style="display:block; color:var(--brand-navy-900); margin-bottom:0.25rem;">No pending applications</strong>
+            <span style="font-size:0.875rem; color:var(--text-muted);">New healthcare professional sign-ups will appear here for review.</span>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Type</th>
+              <th>Organization</th>
+              <th>License</th>
+              <th>Contact</th>
+              <th>Location</th>
+              <th>Submitted</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${pendingApps.map(a => `
+              <tr>
+                <td><strong>${a.name}</strong></td>
+                <td style="text-transform:capitalize;">${a.account_type}</td>
+                <td>${a.orgName}</td>
+                <td>${a.license_number}</td>
+                <td>${a.phone}</td>
+                <td>${a.office_address}</td>
+                <td>${a.created_at}</td>
+                <td>
+                  <div style="display:flex; gap:0.5rem;">
+                    <button type="button" class="btn-secondary" style="padding:0.35rem 0.75rem; font-size:0.78rem; color:#DC2626; border-color:#FCA5A5;" onclick="openRejectModal('${a.id}')">Reject</button>
+                    <button type="button" class="btn-primary" style="padding:0.35rem 0.75rem; font-size:0.78rem;" onclick="approveApp('${a.id}')">Approve</button>
+                  </div>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function approveWaitingPractice(id) {
+      const p = waitingPractices.find(w => w.id === id);
+      waitingPractices = waitingPractices.filter(w => w.id !== id);
+      renderApplications();
+      showToast(`Practice approved: ${p.name} can now sign in.`);
+    }
+
+    function approveApp(id) {
+      const a = pendingApps.find(x => x.id === id);
+      pendingApps = pendingApps.filter(x => x.id !== id);
+      renderApplications();
+      showToast(`Application approved: ${a.name} can now sign in.`);
+    }
+
+    function openRejectModal(id) {
+      rejectTargetId = id;
+      const a = pendingApps.find(x => x.id === id);
+      document.getElementById('reject-modal-desc').textContent = `This will remove ${a.name}'s provider profile. They will no longer be able to sign in. This action cannot be undone.`;
+      document.getElementById('reject-modal').classList.add('open');
+    }
+
+    function confirmRejectApp() {
+      const a = pendingApps.find(x => x.id === rejectTargetId);
+      pendingApps = pendingApps.filter(x => x.id !== rejectTargetId);
+      closeModal('reject-modal');
+      renderApplications();
+      showToast(`Application rejected: ${a.name}'s application was removed.`);
+    }
+
+    function renderPractices() {
+      document.getElementById('kpi-practices-count').textContent = practices.length;
+      document.getElementById('practices-count-label').textContent = `${practices.length} ${practices.length === 1 ? 'practice' : 'practices'}`;
+      const wrap = document.getElementById('practices-table-wrap');
+      if (practices.length === 0) {
+        wrap.innerHTML = `<div style="padding:3rem; text-align:center; color:var(--text-muted);">No practices yet. Use Onboard practice to add one.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = `
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Practice</th>
+              <th>Offices</th>
+              <th>Clinicians</th>
+              <th>New submissions</th>
+              <th>Delete</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${practices.map(p => `
+              <tr style="cursor:pointer;" onclick="openPracticeDetail('${p.id}')">
+                <td>
+                  <strong style="color:var(--brand-navy-900); display:block;">${p.name}</strong>
+                  <small style="color:var(--text-muted);">${p.address}</small>
+                </td>
+                <td>${p.offices.map(o => `<span class="status-badge reviewed" style="margin-right:0.25rem; background:var(--bg-muted); color:var(--brand-navy-900);">${o}</span>`).join('')}</td>
+                <td>${p.clinicians}</td>
+                <td onclick="event.stopPropagation()">
+                  <label class="admin-switch" aria-label="New submissions for ${p.name}">
+                    <input type="checkbox" ${p.accepting_submissions ? 'checked' : ''} onchange="togglePracticeRow('${p.id}', this.checked)" />
+                    <span class="admin-switch-slider"></span>
+                  </label>
+                </td>
+                <td onclick="event.stopPropagation()">
+                  <button type="button" class="btn-ghost" style="color:#DC2626; padding:0.35rem 0.6rem; font-size:0.8rem;" onclick="openDeletePracticeModal('${p.id}')">Delete</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function togglePracticeRow(id, checked) {
+      const p = practices.find(x => x.id === id);
+      if (p) p.accepting_submissions = checked;
+      showToast(`${p.name}: New submissions ${checked ? 'enabled' : 'paused'}.`);
+    }
+
+    function openPracticeDetail(id) {
+      activePracticeId = id;
+      const p = practices.find(x => x.id === id);
+      document.getElementById('practices-list-view').style.display = 'none';
+      document.getElementById('practice-detail-view').style.display = 'block';
+      document.getElementById('detail-practice-name').textContent = p.name;
+      document.getElementById('detail-practice-address').textContent = p.address;
+      document.getElementById('detail-practice-toggle').checked = p.accepting_submissions;
+    }
+
+    function closePracticeDetail() {
+      document.getElementById('practice-detail-view').style.display = 'none';
+      document.getElementById('practices-list-view').style.display = 'block';
+      renderPractices();
+    }
+
+    function toggleDetailPracticeSubmissions(checked) {
+      togglePracticeRow(activePracticeId, checked);
+    }
+
+    function openDeletePracticeModal(id) {
+      deletePracticeId = id;
+      const p = practices.find(x => x.id === id);
+      document.getElementById('delete-practice-title').textContent = `Delete ${p.name}`;
+      document.getElementById('delete-practice-desc').textContent = `This removes the practice and its ${p.offices.length} office(s). Its clinicians' sign-ins stay on the Dermatologists tab, unlinked and unable to receive cases through this practice. Practices with screenings on record can't be deleted. This cannot be undone.`;
+      document.getElementById('delete-practice-modal').classList.add('open');
+    }
+
+    function confirmDeletePractice() {
+      const p = practices.find(x => x.id === deletePracticeId);
+      practices = practices.filter(x => x.id !== deletePracticeId);
+      closeModal('delete-practice-modal');
+      renderPractices();
+      showToast(`${p.name} deleted.`);
+    }
+
+    function openOnboardPracticeModal() {
+      const newName = prompt('Enter new practice name:');
+      if (!newName) return;
+      practices.push({
+        id: 'prac-' + Date.now(),
+        name: newName,
+        address: 'Pending office address',
+        offices: ['Main Office'],
+        clinicians: 0,
+        accepting_submissions: true
+      });
+      renderPractices();
+      showToast(`${newName} onboarded.`);
+    }
+
+    function openOpsLoginModal() {
+      document.getElementById('ops-temp-pass-box').style.display = 'none';
+      document.getElementById('ops-login-form').reset();
+      document.getElementById('ops-login-modal').classList.add('open');
+    }
+
+    function submitOpsLogin(e) {
+      e.preventDefault();
+      document.getElementById('ops-temp-pass-box').style.display = 'block';
+      showToast('Operations login created.');
+    }
+
+    function toggleDemoBadge(on) {
+      document.getElementById('demo-mode-badge').style.display = on ? 'inline-block' : 'none';
+      const label = document.getElementById('env-mode-label');
+      const card = document.getElementById('env-mode-card');
+      const warn = document.getElementById('env-warn-icon');
+      if (label) {
+        label.textContent = on ? 'Demo Mode' : 'Live Mode';
+        label.style.color = on ? '#DC2626' : 'var(--brand-navy-900)';
+      }
+      if (card) card.style.borderColor = on ? '#FCA5A5' : 'var(--border-light)';
+      if (warn) warn.style.display = on ? 'inline' : 'none';
+      showToast(on ? 'Demo mode enabled' : 'Demo mode disabled');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id)?.classList.remove('open');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        ['reject-modal', 'delete-practice-modal', 'ops-login-modal'].forEach(closeModal);
+      }
+    });
+  </script>
+</body>
+</html>

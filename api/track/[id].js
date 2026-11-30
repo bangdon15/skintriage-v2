@@ -5,17 +5,17 @@ module.exports = (req, res) => {
       id: 'ST-9482',
       date: '2026-10-24',
       status: 'Reviewed',
-      reviewer: 'Dr. Sarah Jensen, MD (FAAD)',
-      triageCategory: 'Low Risk - Routine Monitoring',
-      notes: 'No asymmetric borders or irregular pigmentation observed. Recommend annual full-body skin exam.'
+      reviewer: 'Sarah Jensen · Senior Visual Specialist',
+      triageCategory: 'Routine Visual Log · Periodic Check-In',
+      notes: 'Submitted snapshots show even edges and uniform color tone across all angles. Recommended for periodic timeline tracking.'
     },
     {
       id: 'ST-9501',
       date: '2026-10-25',
       status: 'In Review',
-      reviewer: 'Dr. Michael Chang, MD (Derm)',
-      triageCategory: 'Priority Clinical Evaluation',
-      notes: 'Undergoing secondary dermatoscope analysis.'
+      reviewer: 'Michael Chang · Visual Review Specialist',
+      triageCategory: 'Priority Visual Review',
+      notes: 'Currently moving through our 5-point visual checklist and angle comparison.'
     }
   ];
 
@@ -30,12 +30,12 @@ module.exports = (req, res) => {
           id: id.toUpperCase(),
           date: '2026-10-26',
           status: 'In Review',
-          reviewer: 'State Board-Certified Dermatologist Assigned',
-          triageCategory: 'Active Clinical Review',
-          notes: 'Dermatological screening photos received. Licensed clinician currently conducting dermatoscope morphological analysis.'
+          reviewer: 'Skin Triage Visual Review Team',
+          triageCategory: 'Active Visual Review',
+          notes: 'Snapshots received and encrypted. Our visual review team is organizing your 5-point engagement summary.'
         }
       });
     }
-    return res.status(404).json({ success: false, message: 'No screening found with this Request ID.' });
+    return res.status(404).json({ success: false, message: 'No check-in found with this Request ID.' });
   }
 };
