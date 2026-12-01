@@ -16,60 +16,18 @@
       justify-content: center;
       padding: 2.5rem 1.25rem;
       overflow: hidden;
-      background: #061426 url('assets/zip_map_bg.jpg') center / cover no-repeat;
-    }
-    .zip-map-veil {
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      background:
-        radial-gradient(circle at 50% 50%, rgba(6, 20, 38, 0.25) 0%, rgba(6, 20, 38, 0.62) 100%);
-      pointer-events: none;
-    }
-    .zip-map-markers {
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-    }
-    .zip-map-pin {
-      position: absolute;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #2dd4bf;
-      border: 2.5px solid #ffffff;
-      box-shadow: 0 0 0 6px rgba(45, 212, 191, 0.25), 0 0 18px rgba(45, 212, 191, 0.8);
-      animation: zipPinPulse 2.6s ease-in-out infinite;
-    }
-    .zip-map-pin::after {
-      content: '';
-      position: absolute;
-      inset: -8px;
-      border-radius: 50%;
-      border: 1.5px solid rgba(45, 212, 191, 0.55);
-      animation: zipPinRing 2.6s ease-out infinite;
-    }
-    @keyframes zipPinPulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.14); }
-    }
-    @keyframes zipPinRing {
-      0% { transform: scale(0.7); opacity: 0.9; }
-      100% { transform: scale(2.1); opacity: 0; }
+      background: linear-gradient(180deg, #F0F7FF 0%, #FFFFFF 100%);
     }
     .zip-gate-card {
       position: relative;
       z-index: 2;
       width: 100%;
       max-width: 450px;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.75);
-      border-radius: 20px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
       padding: 2.4rem 2.25rem;
-      box-shadow: 0 28px 64px rgba(6, 20, 38, 0.48);
+      box-shadow: var(--shadow-md);
     }
     .zip-badge {
       display: inline-flex;
@@ -323,23 +281,7 @@
        STEP 0: ZIP CODE AVAILABILITY GATE (GENERATED MAP + MARKERS BACKDROP)
        ========================================================================= -->
   <section class="zip-gate-section" id="zip-gate-section" aria-labelledby="zip-gate-title">
-    <div class="zip-map-veil" aria-hidden="true"></div>
-    <div class="zip-map-markers" aria-hidden="true">
-      <span class="zip-map-pin" style="top:22%; left:14%; animation-delay:0s;"></span>
-      <span class="zip-map-pin" style="top:34%; left:26%; animation-delay:0.5s;"></span>
-      <span class="zip-map-pin" style="top:64%; left:18%; animation-delay:1.1s;"></span>
-      <span class="zip-map-pin" style="top:24%; right:19%; animation-delay:0.3s;"></span>
-      <span class="zip-map-pin" style="top:46%; right:12%; animation-delay:0.9s;"></span>
-      <span class="zip-map-pin" style="top:72%; right:24%; animation-delay:1.4s;"></span>
-      <span class="zip-map-pin" style="top:76%; left:34%; animation-delay:0.7s;"></span>
-    </div>
-
     <div class="zip-gate-card">
-      <div class="zip-badge">
-        <span class="status-dot"></span>
-        <span>Licensed Network Coverage</span>
-      </div>
-
       <h1 id="zip-gate-title" style="font-size:1.75rem; font-weight:800; color:var(--brand-navy-900); margin:0 0 0.4rem 0; letter-spacing:-0.02em;">
         Skin Concerns Screening
       </h1>

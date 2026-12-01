@@ -1,9 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Allura&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-serif: 'Playfair Display', Georgia, Cambria, 'Times New Roman', serif;
-  --font-cursive: 'Allura', 'Playfair Display', Georgia, cursive;
+  --font-serif: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-cursive: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   /* Brand Colors: Modern Technology & Consumer Engagement Palette */
   --brand-navy-950: #021220;
@@ -338,14 +338,14 @@ img {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--brand-teal-500) 0%, var(--brand-navy-800) 100%);
+  background: #0284C7;
   color: #FFFFFF;
   font-size: 0.925rem;
   font-weight: 600;
   padding: 0.75rem 1.6rem;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
   border: none;
-  box-shadow: 0 4px 14px rgba(0, 168, 150, 0.25);
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.22);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   display: inline-flex;
   align-items: center;
@@ -355,8 +355,8 @@ img {
 
 .btn-primary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(0, 168, 150, 0.35);
-  background: linear-gradient(135deg, var(--brand-teal-400) 0%, var(--brand-navy-900) 100%);
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3);
+  background: #0369A1;
 }
 
 .btn-secondary {
@@ -527,86 +527,61 @@ img {
 }
 
 /* =========================================================================
-   LARGE HERO BACKGROUND ON TOP (Modern Technology & Engagement Canvas)
+   LITE ON-BRAND HERO SECTION
    ========================================================================= */
 .hero-large-bg-section {
   position: relative;
-  min-height: 700px;
-  display: flex;
-  align-items: center;
-  background:
-    radial-gradient(circle at 78% 25%, rgba(32, 196, 178, 0.24) 0%, transparent 45%),
-    radial-gradient(circle at 12% 85%, rgba(2, 132, 199, 0.26) 0%, transparent 50%),
-    linear-gradient(125deg, #031120 0%, #09223A 48%, #0E3454 100%);
-  padding: 5.5rem 0;
-  overflow: hidden;
+  padding: 5.5rem 0 4.5rem 0;
+  background: linear-gradient(180deg, #F0F7FF 0%, #FFFFFF 100%);
+  border-bottom: 1px solid var(--border-light);
 }
 
 .hero-large-bg-overlay {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 44px 44px;
-  z-index: 1;
+  display: none;
 }
 
 .hero-large-content-wrapper {
   position: relative;
   z-index: 2;
-  display: grid;
-  grid-template-columns: 0.92fr 1.08fr;
-  gap: 3.5rem;
-  align-items: center;
-  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  text-align: center;
 }
 
 .hero-large-text {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  align-items: center;
+  gap: 1.35rem;
 }
 
 .hero-large-title {
-  font-size: 3.75rem;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: clamp(2.5rem, 4.5vw, 3.5rem);
   letter-spacing: -0.025em;
-  line-height: 1.12;
-  color: #FFFFFF;
+  line-height: 1.15;
+  color: var(--brand-navy-900);
 }
 
 .hero-large-title.hero-cursive-title {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 600;
-  font-size: clamp(2.85rem, 4.5vw, 3.75rem);
-  letter-spacing: -0.015em;
-  line-height: 1.15;
-  padding-bottom: 0.08em;
-  color: #FFFFFF;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
-}
-
-.hero-large-title span.tagline-accent {
-  display: block;
   font-family: var(--font-sans);
-  font-weight: 700;
-  line-height: 1.25;
-  padding-bottom: 0.12em;
-  background: linear-gradient(90deg, #20C4B2 0%, #38BDF8 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  font-size: 2.85rem;
-  margin-top: 0.4rem;
-  letter-spacing: -0.02em;
+  font-style: normal;
+  font-weight: 800;
+  font-size: clamp(2.5rem, 4.5vw, 3.5rem);
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  padding-bottom: 0;
+  color: var(--brand-navy-900);
+  text-shadow: none;
 }
 
 .hero-large-desc {
-  font-size: 1.2rem;
-  color: #E2E8F0;
-  line-height: 1.75;
-  max-width: 680px;
+  font-size: 1.125rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  max-width: 660px;
+  margin: 0 auto;
 }
 
 .hero-cta-group {
@@ -1198,10 +1173,9 @@ img {
 }
 
 .clinical-judgment-grid {
-  display: grid;
-  grid-template-columns: 1fr 1.15fr;
-  gap: 4rem;
-  align-items: center;
+  max-width: 760px;
+  margin: 0 auto;
+  text-align: center;
 }
 
 .clinical-judgment-img-col {
