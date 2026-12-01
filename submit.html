@@ -3,44 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Start a Visual Check-In | Skin Triage</title>
-  <meta name="description" content="Upload clear snapshots of a skin spot, map its location, and add visual context to receive a structured engagement summary." />
+  <title>Start a Skin Screening - Skin Triage</title>
+  <meta name="description" content="Upload photos of a skin spot and answer a few questions to have it analyzed by a licensed healthcare professional." />
   <link rel="icon" type="image/png" href="assets/logo.png" />
-  <link rel="stylesheet" href="index.css" />
+  <link rel="stylesheet" href="index.css?v=5" />
   <style>
     .zip-gate-section {
       position: relative;
-      min-height: calc(100vh - 76px);
+      min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 2.5rem 1.25rem;
-      overflow: hidden;
-      background: linear-gradient(180deg, #F0F7FF 0%, #FFFFFF 100%);
+      background: var(--bg-clinical-tint);
     }
     .zip-gate-card {
-      position: relative;
-      z-index: 2;
       width: 100%;
-      max-width: 450px;
+      max-width: 460px;
       background: #FFFFFF;
       border: 1px solid var(--border-light);
-      border-radius: 16px;
+      border-radius: 20px 0 20px 20px;
       padding: 2.4rem 2.25rem;
-      box-shadow: var(--shadow-md);
-    }
-    .zip-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      padding: 0.35rem 0.75rem;
-      border-radius: 999px;
-      background: #F0FDFA;
-      border: 1px solid #CCFBF1;
-      color: #0F766E;
-      font-size: 0.75rem;
-      font-weight: 700;
-      margin-bottom: 1rem;
+      box-shadow: -8px 8px 0 rgba(2, 56, 85, 0.08);
     }
     .zip-input-wrap {
       position: relative;
@@ -59,7 +43,7 @@
       box-sizing: border-box;
       padding: 0.85rem 1rem 0.85rem 2.75rem !important;
       border: 1.5px solid var(--border-light);
-      border-radius: var(--radius-md);
+      border-radius: 8px;
       font-size: 1rem;
       font-weight: 600;
       letter-spacing: 0.02em;
@@ -69,223 +53,274 @@
     }
     .zip-input-field:focus {
       outline: none;
-      border-color: var(--brand-primary);
-      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+      border-color: var(--brand-cyan-500);
+      box-shadow: 0 0 0 3px rgba(0, 134, 230, 0.15);
     }
     .zip-status-banner {
       display: none;
       margin-top: 1rem;
       padding: 0.85rem 1rem;
-      border-radius: var(--radius-md);
-      font-size: 0.86rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
       line-height: 1.45;
     }
     .zip-status-banner.available {
       display: block;
-      background: #F0FDFA;
-      border: 1px solid #99F6E4;
-      color: #0F766E;
+      background: #F0F9FF;
+      border: 1px solid #BAE6FD;
+      color: #0369A1;
     }
-    .zip-status-banner.error {
-      display: block;
-      background: #FEF2F2;
-      border: 1px solid #FECACA;
-      color: #B91C1C;
+    .submit-page-wrap {
+      min-height: 100vh;
+      background: linear-gradient(180deg, var(--bg-clinical-tint) 0%, #FFFFFF 100%);
+      padding: 2.5rem 1rem 4.5rem;
     }
-    .submit-container {
-      max-width: 1040px;
-      margin: 2.5rem auto 4rem auto;
-      padding: 0 1.5rem;
+    .submit-narrow {
+      max-width: 768px;
+      margin: 0 auto;
     }
-    .stepper-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 2rem;
-      position: relative;
-    }
-    .stepper-progress-bg {
-      position: absolute;
-      top: 50%;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: var(--border-light);
-      transform: translateY(-50%);
-      z-index: 1;
-    }
-    .stepper-progress-active {
-      position: absolute;
-      top: 50%;
-      left: 0;
-      width: 25%;
-      height: 3px;
-      background: var(--brand-teal-500);
-      transform: translateY(-50%);
-      z-index: 2;
-      transition: width 0.3s ease;
-    }
-    .stepper-step {
-      position: relative;
-      z-index: 3;
-      background: #FFFFFF;
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      border: 2px solid var(--border-light);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      transition: all 0.25s ease;
-    }
-    .stepper-step.active {
-      border-color: var(--brand-teal-500);
-      background: var(--brand-teal-500);
-      color: #FFFFFF;
-      box-shadow: 0 0 0 4px rgba(0, 168, 150, 0.2);
-    }
-    .stepper-step.completed {
-      border-color: var(--brand-teal-500);
-      background: #FFFFFF;
-      color: var(--brand-teal-500);
-    }
-    .form-step-card {
+    .screening-card {
       background: #FFFFFF;
       border: 1px solid var(--border-light);
-      border-radius: var(--radius-lg);
-      padding: 2.5rem;
-      box-shadow: var(--shadow-md);
+      border-radius: 20px 0 20px 20px;
+      padding: 2.25rem;
+      box-shadow: -8px 8px 0 rgba(2, 56, 85, 0.07);
+    }
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .section-divider-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--brand-navy-900);
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 0.5rem;
+      margin: 1.75rem 0 1rem;
     }
     .upload-dropzone {
-      border: 2px dashed var(--brand-teal-500);
-      background: var(--brand-cyan-50);
-      border-radius: var(--radius-md);
-      padding: 2.5rem 1.5rem;
+      border: 2px dashed var(--border-light);
+      border-radius: 12px;
+      padding: 2rem 1.25rem;
       text-align: center;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: border-color 0.18s ease, background 0.18s ease;
+      background: #FAFCFE;
     }
     .upload-dropzone:hover {
-      background: rgba(0, 168, 150, 0.1);
-      border-color: var(--brand-teal-600);
+      border-color: var(--brand-cyan-500);
+      background: #F0F9FF;
     }
-    .preview-thumbs-grid {
+    .upload-preview-box {
+      border: 2px dashed var(--border-light);
+      border-radius: 12px;
+      padding: 1rem;
+      background: #FFFFFF;
+    }
+    .upload-preview-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-      gap: 1rem;
-      margin-top: 1.25rem;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
     }
-    .preview-thumb {
-      aspect-ratio: 1;
-      border-radius: var(--radius-sm);
+    .upload-preview-grid.single {
+      grid-template-columns: 1fr;
+      max-width: 200px;
+      margin: 0 auto;
+    }
+    .upload-preview-item {
+      position: relative;
+      border-radius: 10px;
       overflow: hidden;
       border: 1px solid var(--border-light);
-      position: relative;
+      aspect-ratio: 1 / 1;
     }
-    .preview-thumb img {
+    .upload-preview-item img {
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
-    .remove-thumb-btn {
+    .upload-remove-btn {
       position: absolute;
-      top: 4px;
-      right: 4px;
-      background: rgba(0,0,0,0.65);
+      top: 6px;
+      right: 6px;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      line-height: 0;
+      border-radius: 50%;
+      background: #DC2626;
       color: #FFFFFF;
       border: none;
-      border-radius: 50%;
-      width: 22px;
-      height: 22px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 11px;
       cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
     }
-    .body-map-controls {
-      display: flex;
-      gap: 0.5rem;
-      justify-content: center;
-      margin-bottom: 1.5rem;
-      flex-wrap: wrap;
-    }
-    .body-map-frame {
-      max-width: 280px;
-      margin: 0 auto;
-      position: relative;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-md);
-      padding: 1rem;
-      text-align: center;
-      cursor: crosshair;
-    }
-    .body-map-img {
-      max-height: 380px;
-      margin: 0 auto;
-      user-select: none;
-    }
-    .body-marker-pin {
+    .primary-photo-tag {
       position: absolute;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #00A896;
-      border: 3px solid #FFFFFF;
-      box-shadow: 0 0 10px rgba(0, 168, 150, 0.8);
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-      animation: pulseMarker 1.5s infinite;
+      bottom: 6px;
+      left: 6px;
+      background: var(--brand-cyan-500);
+      color: #FFFFFF;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
     }
-    @media (max-width: 640px) {
-      .submit-container {
-        padding: 0 1rem;
-        margin: 1.25rem auto 3rem auto;
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      cursor: pointer;
+      line-height: 1.5;
+    }
+    .check-row input[type="checkbox"],
+    .radio-row input[type="radio"] {
+      accent-color: var(--brand-cyan-500);
+      margin-top: 0.22rem;
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+    .consent-box {
+      background: var(--bg-clinical-tint);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+    }
+    @keyframes spinArc {
+      to { transform: rotate(360deg); }
+    }
+    .upload-loader-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: radial-gradient(circle at 50% 45%, rgba(0, 134, 230, 0.08) 0%, #FFFFFF 55%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      text-align: center;
+    }
+    .loader-ring-wrap {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      margin-bottom: 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .loader-ring-outer {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid #E2E8F0;
+      border-top-color: var(--brand-cyan-500);
+      animation: spinArc 0.9s linear infinite;
+    }
+    .loader-ring-inner {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(0, 134, 230, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--brand-cyan-500);
+    }
+    .loader-dots {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin: 0.9rem 0 1.35rem;
+    }
+    .loader-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #CBD5E1;
+      transition: all 0.25s ease;
+    }
+    .loader-dot.done {
+      width: 18px;
+      background: var(--brand-cyan-500);
+    }
+    .loader-dot.active {
+      width: 24px;
+      background: var(--brand-cyan-500);
+    }
+    .checkout-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 130;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+    .checkout-modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 1.5rem 1.5rem 1.35rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      position: relative;
+    }
+    .pay-method-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      margin: 1rem 0 0.9rem;
+    }
+    .pay-method-tab {
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      background: #FFFFFF;
+      padding: 0.55rem 0.65rem;
+      text-align: left;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .pay-method-tab.active {
+      border: 2px solid var(--brand-cyan-500);
+      color: var(--brand-cyan-500);
+    }
+    @media (max-width: 680px) {
+      .form-grid-2,
+      .upload-preview-grid {
+        grid-template-columns: 1fr;
       }
-      .form-step-card {
-        padding: 1.5rem 1rem;
-      }
-      .submit-mobile-hide {
-        display: none !important;
-      }
-      .stepper-header {
-        margin-bottom: 1.5rem;
-      }
-      .stepper-step {
-        width: 32px;
-        height: 32px;
-        font-size: 0.75rem;
+      .screening-card {
+        padding: 1.5rem;
       }
     }
   </style>
 </head>
-<body style="background: var(--bg-subtle);">
-
-  <!-- Minimal Tech Header -->
-  <header class="site-header">
-    <div class="container header-inner">
-      <a href="/" class="brand-link">
-        <img src="assets/logo.png" alt="Skin Triage" class="brand-logo-img" />
-      </a>
-      <div class="header-actions" style="display:flex; align-items:center; gap:0.75rem;">
-        <a href="/" class="btn-ghost" style="font-size:0.825rem; padding:0.4rem 0.75rem;">✕ Exit</a>
-      </div>
-    </div>
-  </header>
-
+<body>
   <!-- =========================================================================
-       STEP 0: ZIP CODE AVAILABILITY GATE (GENERATED MAP + MARKERS BACKDROP)
+       STEP 0: ZIP CODE AVAILABILITY GATE (ONLY 32159 ALLOWED)
        ========================================================================= -->
   <section class="zip-gate-section" id="zip-gate-section" aria-labelledby="zip-gate-title">
     <div class="zip-gate-card">
       <h1 id="zip-gate-title" style="font-size:1.75rem; font-weight:800; color:var(--brand-navy-900); margin:0 0 0.4rem 0; letter-spacing:-0.02em;">
         Skin Concerns Screening
       </h1>
-      <p style="font-size:0.94rem; color:var(--text-secondary); margin:0 0 1.45rem 0;">
+      <p style="font-size:0.95rem; color:var(--text-secondary); margin:0 0 1.45rem 0;">
         Check availability in your area
       </p>
 
@@ -306,7 +341,7 @@
           />
         </div>
 
-        <button type="submit" class="btn-primary" id="zip-check-btn" disabled style="width:100%; justify-content:center; padding:0.85rem 1.25rem; border-radius:var(--radius-md); font-size:0.95rem; opacity:0.5; cursor:not-allowed;">
+        <button type="submit" class="btn-primary" id="zip-check-btn" disabled style="width:100%; justify-content:center; padding:0.85rem 1.25rem; font-size:0.95rem; opacity:0.5; cursor:not-allowed;">
           <span>Check availability</span>
           <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
         </button>
@@ -320,7 +355,7 @@
 
       <div id="zip-waitlist-box" style="display:none; margin-top:1.4rem; padding-top:1.25rem; border-top:1px solid var(--border-light);">
         <h2 style="font-size:1.1rem; font-weight:700; color:var(--brand-navy-900); margin:0 0 0.4rem;">Screenings aren't available in this area yet</h2>
-        <p style="font-size:0.84rem; color:var(--text-secondary); margin:0 0 1.1rem; line-height:1.5;">
+        <p style="font-size:0.85rem; color:var(--text-secondary); margin:0 0 1.1rem; line-height:1.5;">
           Leave your email for an update when coverage becomes available. No screening request has been created.
         </p>
         <form id="zip-waitlist-form" onsubmit="handleWaitlistSubmit(event)">
@@ -328,11 +363,11 @@
           <input type="email" id="waitlist-email-input" class="form-input" placeholder="your@email.com" required style="margin-bottom:0.85rem;" />
 
           <label style="display:flex; align-items:flex-start; gap:0.55rem; font-size:0.82rem; color:var(--text-secondary); margin-bottom:1rem; cursor:pointer; line-height:1.4;">
-            <input type="checkbox" id="waitlist-consent-check" style="margin-top:0.2rem; accent-color:var(--brand-primary);" />
-            <span>I agree to receive an email when Skin Triage becomes available in my area. <a href="/privacy" style="color:var(--brand-primary); font-weight:600; text-decoration:underline;">Privacy Policy</a></span>
+            <input type="checkbox" id="waitlist-consent-check" style="margin-top:0.2rem; accent-color:var(--brand-cyan-500);" />
+            <span>I agree to receive an email when Skin Triage becomes available in my area. <a href="/privacy" style="color:var(--brand-cyan-500); font-weight:600; text-decoration:underline;">Privacy Policy</a></span>
           </label>
 
-          <button type="submit" id="waitlist-notify-btn" class="btn-primary" disabled style="padding:0.7rem 1.3rem; border-radius:var(--radius-md); font-size:0.88rem; opacity:0.5; cursor:not-allowed;">
+          <button type="submit" id="waitlist-notify-btn" class="btn-primary" disabled style="padding:0.7rem 1.3rem; font-size:0.88rem; opacity:0.5; cursor:not-allowed;">
             Notify me
           </button>
           <p id="waitlist-success-msg" style="display:none; margin:0.85rem 0 0; font-size:0.84rem; color:#0F766E; font-weight:600;"></p>
@@ -341,282 +376,429 @@
     </div>
   </section>
 
-  <main class="submit-container" id="screening-workflow-wrapper" style="display:none;">
-    <div style="text-align:center; margin-bottom:2rem;">
-      <div style="display:inline-flex; align-items:center; gap:0.5rem; margin-bottom:0.75rem; padding:0.3rem 0.85rem; border-radius:999px; background:#F0FDFA; border:1px solid #CCFBF1; font-size:0.8rem; color:#0F766E; font-weight:600;">
-        <span>Area Verified · ZIP <strong id="verified-zip-label">95128</strong></span>
-        <button type="button" onclick="resetZipGate()" style="background:none; border:none; padding:0; margin-left:0.25rem; color:var(--brand-primary); font-weight:700; cursor:pointer; text-decoration:underline; font-size:0.78rem;">Change</button>
-      </div>
-      <h1 style="font-size:2.25rem; color:var(--brand-navy-900); margin-bottom:0.5rem;">Visual Skin Check-In</h1>
-      <p style="color:var(--text-secondary); font-size:1rem;">
-        Guided photo capture, location mapping, and visual tracking in under 3 minutes.
-      </p>
-    </div>
+  <!-- =========================================================================
+       STEP 1+: SKIN CONCERNS SCREENING FORM (MATCHING SKINTRIAGE.ORG/SUBMIT)
+       ========================================================================= -->
+  <main class="submit-page-wrap" id="screening-workflow-wrapper" style="display:none;">
+    <div class="submit-narrow">
+      <a href="/" class="btn-ghost" style="display:inline-flex; align-items:center; gap:0.35rem; margin-bottom:1rem; padding:0.35rem 0.6rem; font-size:0.875rem;">
+        ← Back
+      </a>
 
-    <!-- Stepper Navigation -->
-    <div class="stepper-header">
-      <div class="stepper-progress-bg"></div>
-      <div class="stepper-progress-active" id="stepper-bar"></div>
-      <div class="stepper-step active" id="step-dot-1">1</div>
-      <div class="stepper-step" id="step-dot-2">2</div>
-      <div class="stepper-step" id="step-dot-3">3</div>
-      <div class="stepper-step" id="step-dot-4">4</div>
-    </div>
-
-    <form id="screening-workflow" onsubmit="event.preventDefault();">
-
-      <!-- STEP 1: PHOTO UPLOAD -->
-      <section class="form-step-card" id="form-step-1">
-        <h2 style="font-size:1.4rem; color:var(--brand-navy-900); margin-bottom:0.5rem;">Step 1: Upload Snapshots</h2>
-        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1.5rem;">
-          We recommend 2–3 clear photos taken in natural daylight (one close-up for surface detail, and one wider shot for context).
+      <div style="text-align:center; margin-bottom:2rem;">
+        <h1 style="font-size:2.35rem; font-weight:800; color:var(--brand-navy-900); margin:0 0 0.5rem;">
+          Skin Concerns Screening
+        </h1>
+        <p style="font-size:1.1rem; color:var(--text-muted); margin:0;">
+          Quick, secure consultation with licensed healthcare professionals
         </p>
+      </div>
 
-        <div class="upload-dropzone" id="dropzone" onclick="document.getElementById('photo-input').click();">
-          <input type="file" id="photo-input" accept="image/*" multiple style="display:none;" onchange="handlePhotoUpload(event)" />
-          <svg aria-hidden="true" width="44" height="44" color="var(--brand-teal-500)" style="margin:0 auto 0.75rem auto;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <h4 style="font-size:1.05rem; color:var(--brand-navy-900); margin-bottom:0.25rem;">Click or Drag Photos Here</h4>
-          <p style="font-size:0.8rem; color:var(--text-muted);">Supports JPG, PNG, HEIC up to 25MB each</p>
+      <div class="screening-card" id="screening-form-card">
+        <div style="margin-bottom:1.25rem;">
+          <h2 style="font-size:1.35rem; font-weight:700; color:var(--brand-navy-900); margin:0 0 0.25rem;">
+            Submit Your Screening Request
+          </h2>
+          <p style="font-size:0.875rem; color:var(--text-muted); margin:0;">
+            All information is kept confidential and HIPAA compliant
+          </p>
         </div>
 
-        <div class="preview-thumbs-grid" id="preview-grid"></div>
-
-        <div style="margin-top:2rem; display:flex; justify-content:flex-end;">
-          <button type="button" class="btn-primary" onclick="goToStep(2)">
-            Continue to Location Map →
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem; padding-bottom:1rem; margin-bottom:1.5rem; border-bottom:1px solid var(--border-light);">
+          <span style="font-size:0.9rem; color:var(--text-primary); font-weight:600;">
+            ZIP code: <strong id="verified-zip-label">32159</strong>
+          </span>
+          <button type="button" class="btn-secondary" onclick="resetZipGate()" style="padding:0.45rem 0.9rem; font-size:0.84rem;">
+            Change ZIP code
           </button>
         </div>
-      </section>
 
-      <!-- STEP 2: INTERACTIVE LOCATION MAP -->
-      <section class="form-step-card" id="form-step-2" style="display:none;">
-        <h2 style="font-size:1.4rem; color:var(--brand-navy-900); margin-bottom:0.5rem;">Step 2: Pinpoint Location</h2>
-        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1.25rem;">
-          Select a view below, then click on the diagram to drop a visual reference pin.
+        <form id="screening-workflow" novalidate onsubmit="handleScreeningSubmit(event)">
+          <!-- Skin Area Images -->
+          <div class="form-group">
+            <label class="form-label" for="image-input">
+              Skin Area Images * <span style="font-weight:400; font-size:0.8rem; color:var(--text-muted);">(2–3 photos from different angles recommended)</span>
+            </label>
+            <input id="image-input" type="file" accept="image/*" multiple style="display:none;" onchange="handleImageFiles(this.files)" />
+            <div class="upload-dropzone" id="upload-dropzone" onclick="document.getElementById('image-input').click()">
+              <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.6" style="margin:0 auto 0.6rem;">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              <p style="font-size:0.9rem; color:var(--text-secondary); margin:0;">Click to upload or drag and drop</p>
+              <p style="font-size:0.78rem; color:var(--text-muted); margin:0.25rem 0 0;">2–3 photos from different angles · PNG, JPG up to 10MB each</p>
+            </div>
+            <div class="upload-preview-box" id="upload-preview-box" style="display:none;">
+              <div class="upload-preview-grid" id="upload-preview-grid"></div>
+              <div id="add-more-wrap" style="margin-top:0.85rem; display:none;">
+                <button type="button" id="add-more-images-btn" class="btn-secondary" onclick="document.getElementById('image-input').click()" style="width:100%; justify-content:center; padding:0.55rem 1rem; font-size:0.85rem;">
+                  Add More Images (0/3)
+                </button>
+              </div>
+              <p id="upload-count-note" style="font-size:0.78rem; color:var(--text-muted); text-align:center; margin:0.75rem 0 0;"></p>
+            </div>
+          </div>
+
+          <!-- Personal Details -->
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="first_name">First Name *</label>
+              <input type="text" id="first_name" class="form-input" placeholder="First name" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="last_name">Last Name *</label>
+              <input type="text" id="last_name" class="form-input" placeholder="Last name" required />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="dob">Date of Birth *</label>
+              <input type="date" id="dob" class="form-input" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="gender">Gender *</label>
+              <select id="gender" class="form-input" required>
+                <option value="" disabled selected>Select gender</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="sun_exposure">Sun Exposure (days/week) *</label>
+              <select id="sun_exposure" class="form-input" required>
+                <option value="" disabled selected>Select days</option>
+                <option value="0">0 days</option>
+                <option value="1">1 day</option>
+                <option value="2">2 days</option>
+                <option value="3">3 days</option>
+                <option value="4">4 days</option>
+                <option value="5">5 days</option>
+                <option value="6">6 days</option>
+                <option value="7">7 days</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="sunburns">Lifetime Sunburns *</label>
+              <select id="sunburns" class="form-input" required>
+                <option value="" disabled selected>Select count</option>
+                <option value="0">0</option>
+                <option value="1">1–2</option>
+                <option value="3">3–5</option>
+                <option value="6">6–10</option>
+                <option value="11">11+</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- About the Spot -->
+          <h3 class="section-divider-title">About the Spot</h3>
+          <div class="form-grid-2" style="align-items:center;">
+            <div class="form-group">
+              <label class="form-label" for="spot_duration">How long have you had this spot? *</label>
+              <select id="spot_duration" class="form-input" required>
+                <option value="" disabled selected>Select duration</option>
+                <option value="less_than_1_month">Less than 1 month</option>
+                <option value="1_to_6_months">1–6 months</option>
+                <option value="6_to_12_months">6–12 months</option>
+                <option value="1_to_5_years">1–5 years</option>
+                <option value="more_than_5_years">More than 5 years</option>
+                <option value="unsure">Not sure</option>
+              </select>
+            </div>
+            <div style="padding-top:0.75rem;">
+              <label class="check-row">
+                <input type="checkbox" id="spot_changed" />
+                <span>This spot has changed in size, shape, or color recently</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top:0.5rem;">
+            <label class="form-label" style="display:block; margin-bottom:0.5rem;">Location of Skin Lesion *</label>
+            <input type="hidden" id="lesion_location" value="" />
+            <div style="display:flex; flex-direction:column; align-items:center; background:#FAFCFE; border:1px solid var(--border-light); border-radius:12px; padding:1.25rem;">
+              <div style="display:inline-flex; gap:0.5rem; margin-bottom:0.9rem;">
+                <button type="button" id="body-btn-front" class="btn-primary" style="padding:0.4rem 1.15rem; font-size:0.85rem; border-radius:999px;" onclick="setBodyView('front')">Front</button>
+                <button type="button" id="body-btn-back" class="btn-secondary" style="padding:0.4rem 1.15rem; font-size:0.85rem; border-radius:999px;" onclick="setBodyView('back')">Back</button>
+              </div>
+
+              <div id="body-map-canvas" onclick="placeBodyMarker(event)" style="position:relative; width:220px; cursor:crosshair; user-select:none;">
+                <img id="body-map-img" src="assets/body_front.png" alt="Interactive body map" style="width:100%; height:auto; display:block;" />
+                <div id="body-pin-marker" style="display:none; position:absolute; width:16px; height:16px; border-radius:50%; background:#EF4444; border:2.5px solid #FFFFFF; box-shadow:0 0 0 3px rgba(239, 68, 68, 0.35); transform:translate(-50%, -50%); pointer-events:none;"></div>
+              </div>
+
+              <p id="body-view-label" style="font-size:0.78rem; color:var(--text-muted); margin:0.65rem 0 0.2rem; font-weight:600;">Front</p>
+              <p id="body-tap-hint" style="font-size:0.78rem; color:var(--text-muted); margin:0; text-align:center;">
+                Tap on the body to mark the location of the spot you photographed
+              </p>
+            </div>
+          </div>
+
+          <!-- Skin & Risk Profile -->
+          <h3 class="section-divider-title">Skin &amp; Risk Profile</h3>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="skin_type">Skin Type *</label>
+              <select id="skin_type" class="form-input" required>
+                <option value="" disabled selected>Select your skin type</option>
+                <option value="type_1">Type I — Always burns, never tans (very fair)</option>
+                <option value="type_2">Type II — Burns easily, tans minimally (fair)</option>
+                <option value="type_3">Type III — Sometimes burns, tans gradually (medium)</option>
+                <option value="type_4">Type IV — Rarely burns, tans easily (olive)</option>
+                <option value="type_5">Type V — Very rarely burns, tans darkly (brown)</option>
+                <option value="type_6">Type VI — Never burns, deeply pigmented (dark)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="mole_count">Approximate Number of Moles *</label>
+              <select id="mole_count" class="form-input" required>
+                <option value="" disabled selected>Select range</option>
+                <option value="none_to_few">0–10 (few or none)</option>
+                <option value="moderate">11–50 (moderate)</option>
+                <option value="many">50+ (many)</option>
+                <option value="unsure">Not sure</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="tanning_bed_use">Tanning Bed Use *</label>
+            <select id="tanning_bed_use" class="form-input" required>
+              <option value="" disabled selected>Select usage</option>
+              <option value="never">Never</option>
+              <option value="rarely">Rarely (a few times)</option>
+              <option value="occasionally">Occasionally (several times a year)</option>
+              <option value="regularly">Regularly (monthly or more)</option>
+            </select>
+          </div>
+
+          <!-- Family & Medical History -->
+          <h3 class="section-divider-title">Family &amp; Medical History</h3>
+          <p style="font-size:0.875rem; color:var(--text-muted); margin:0 0 0.85rem;">
+            Select all that apply, or choose "None" if none apply.
+          </p>
+          <div style="display:flex; flex-direction:column; gap:0.65rem; margin-bottom:1.25rem;">
+            <label class="check-row">
+              <input type="checkbox" id="no_history" onchange="toggleNoHistory(this)" />
+              <span>None of the below</span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" class="history-opt" id="family_history_melanoma" onchange="clearNoHistory()" />
+              <span>Immediate family member (parent, sibling, child) has had <strong>melanoma</strong></span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" class="history-opt" id="family_history_other" onchange="clearNoHistory()" />
+              <span>Immediate family member has had <strong>other skin concerns</strong> (basal cell, squamous cell)</span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" class="history-opt" id="personal_history" onchange="clearNoHistory()" />
+              <span>I have a personal history of skin concerns</span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" class="history-opt" id="immunosuppressed" onchange="clearNoHistory()" />
+              <span>I take immunosuppressive medication or have a condition that affects my immune system</span>
+            </label>
+          </div>
+
+          <!-- Contact Information -->
+          <h3 class="section-divider-title">Contact Information</h3>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="email">Email *</label>
+              <input type="email" id="email" class="form-input" placeholder="your@email.com" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="phone">Phone *</label>
+              <input type="tel" id="phone" class="form-input" placeholder="(555) 123-4567" required />
+            </div>
+          </div>
+
+          <!-- Appointment Preference -->
+          <div class="form-group" style="margin-top:0.5rem;">
+            <label class="form-label">Gender preference for your appointment *</label>
+            <div class="radio-row" style="display:flex; flex-wrap:wrap; gap:1.25rem; margin-top:0.4rem;">
+              <label class="check-row"><input type="radio" name="gender_pref" value="female" /><span>Female</span></label>
+              <label class="check-row"><input type="radio" name="gender_pref" value="male" /><span>Male</span></label>
+              <label class="check-row"><input type="radio" name="gender_pref" value="no_preference" checked /><span>No preference</span></label>
+            </div>
+          </div>
+
+          <!-- Consents -->
+          <div class="consent-box" style="margin-top:1.25rem;">
+            <label class="check-row" style="font-size:0.84rem;">
+              <input type="checkbox" id="upload-consent" required />
+              <span>
+                I consent to Skin Triage securely sending my photos and health information to a licensed healthcare professional for review, and to receiving emails about my submission's status (including when we receive it, if a new photo is needed, when a result is ready, and occasional reminders if I haven't signed in to view a ready result). These emails will never include my results or health details. After I view my result, optional in-app follow-up reminders can be turned off in my account.
+                <a href="/privacy" target="_blank" rel="noopener noreferrer" style="color:var(--brand-cyan-500); text-decoration:underline;">How we handle your data</a>.
+              </span>
+            </label>
+          </div>
+
+          <div style="margin:1rem 0 1.5rem;">
+            <label class="check-row" style="font-size:0.86rem;">
+              <input type="checkbox" id="terms-consent" required />
+              <span>
+                I have read and agree to the
+                <a href="/terms" target="_blank" rel="noopener noreferrer" style="color:var(--brand-cyan-500); text-decoration:underline;">Terms and Conditions</a>
+                and the
+                <a href="/privacy" target="_blank" rel="noopener noreferrer" style="color:var(--brand-cyan-500); text-decoration:underline;">Privacy Policy</a>.
+              </span>
+            </label>
+          </div>
+
+          <p id="screening-error-msg" role="alert" style="display:none; color:#DC2626; font-size:0.875rem; font-weight:600; margin:0 0 1rem;"></p>
+
+          <button type="submit" id="submit-review-btn" class="btn-primary" style="width:100%; justify-content:center; padding:0.95rem; font-size:1rem;">
+            Submit for Review
+          </button>
+        </form>
+      </div>
+
+      <!-- Confirmation State -->
+      <div class="screening-card" id="screening-success-card" style="display:none; text-align:center;">
+        <div style="width:56px; height:56px; border-radius:50%; background:#ECFDF5; color:#059669; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem;">
+          <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h2 style="font-size:1.6rem; font-weight:800; color:var(--brand-navy-900); margin:0 0 0.5rem;">Submission Received</h2>
+        <p style="color:var(--text-secondary); margin:0 auto 1.25rem; max-width:480px; line-height:1.6;">
+          Your Request ID is <strong id="generated-request-id" style="font-family:monospace; color:var(--brand-cyan-500);">ST-0000</strong>. A licensed healthcare professional will review your submission and email your next steps.
         </p>
+        <a href="/" class="btn-primary">Return to Home</a>
+      </div>
 
-        <div class="body-map-controls">
-          <button type="button" class="btn-secondary" id="btn-map-m-front" onclick="switchBodyMap('body_front.png', this)">Front View</button>
-          <button type="button" class="btn-secondary" id="btn-map-m-back" onclick="switchBodyMap('body_back.png', this)">Back View</button>
-          <button type="button" class="btn-secondary" id="btn-map-f-front" onclick="switchBodyMap('body_female_front.png', this)">Alt Front</button>
-          <button type="button" class="btn-secondary" id="btn-map-f-back" onclick="switchBodyMap('body_female_back.png', this)">Alt Back</button>
-        </div>
+      <div style="text-align:center; margin-top:1.5rem;">
+        <a href="/for-dermatologists" style="font-size:0.875rem; color:var(--text-muted); text-decoration:underline;">
+          Healthcare Professional? Sign in here
+        </a>
+      </div>
+    </div>
+  </main>
 
-        <div class="body-map-frame" id="body-map-canvas" onclick="placeMarker(event)">
-          <img src="assets/body_front.png" alt="Interactive location diagram" class="body-map-img" id="body-map-active-img" />
-          <div id="pinpoint-marker" style="display:none;" class="body-marker-pin"></div>
-        </div>
+  <!-- 5-Step Upload Progress Screen -->
+  <div class="upload-loader-screen" id="upload-progress-screen" role="status" aria-live="polite">
+    <div class="loader-ring-wrap">
+      <div class="loader-ring-outer"></div>
+      <div class="loader-ring-inner">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+      </div>
+    </div>
+    <p id="loader-step-title" style="font-size:1.05rem; font-weight:700; color:var(--brand-navy-900); margin:0 0 0.3rem;">
+      Verifying your submission...
+    </p>
+    <p id="loader-step-count" style="font-size:0.8rem; color:var(--text-muted); margin:0;">
+      Step 1 of 5
+    </p>
+    <div class="loader-dots" id="loader-dots">
+      <span class="loader-dot active"></span>
+      <span class="loader-dot"></span>
+      <span class="loader-dot"></span>
+      <span class="loader-dot"></span>
+      <span class="loader-dot"></span>
+    </div>
+    <div style="display:inline-flex; align-items:center; gap:0.45rem; font-size:0.84rem; color:var(--text-secondary);">
+      <span style="width:18px; height:18px; border-radius:50%; background:rgba(0,134,230,0.12); color:var(--brand-cyan-500); display:inline-flex; align-items:center; justify-content:center;">
+        <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+      </span>
+      <span>Processing your submission</span>
+    </div>
+  </div>
 
-        <div class="form-group" style="margin-top:1.5rem;">
-          <label class="form-label" for="spot-location-text">Or Describe Location in Your Own Words</label>
-          <input type="text" id="spot-location-text" class="form-input" placeholder="e.g. Left upper shoulder, right forearm..." />
-        </div>
+  <!-- Complete Your Screening Checkout Modal -->
+  <div class="checkout-modal-overlay" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+    <div class="checkout-modal-card">
+      <button type="button" onclick="closeCheckoutModal()" aria-label="Close checkout" style="position:absolute; top:12px; right:12px; width:28px; height:28px; border-radius:6px; border:1px solid var(--border-light); background:#FFFFFF; color:var(--text-muted); cursor:pointer; display:flex; align-items:center; justify-content:center;">
+        ×
+      </button>
 
-        <div style="margin-top:2rem; display:flex; justify-content:space-between;">
-          <button type="button" class="btn-secondary" onclick="goToStep(1)">← Back</button>
-          <button type="button" class="btn-primary" onclick="goToStep(3)">Continue to Visual Context →</button>
-        </div>
-      </section>
-
-      <!-- STEP 3: VISUAL OBSERVATIONS & CONTEXT -->
-      <section class="form-step-card" id="form-step-3" style="display:none;">
-        <h2 style="font-size:1.4rem; color:var(--brand-navy-900); margin-bottom:0.5rem;">Step 3: Visual Observations &amp; Context</h2>
-        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1.5rem;">
-          Adding brief background context helps our visual review team organize your engagement summary.
+      <div style="text-align:center; padding-bottom:0.9rem; border-bottom:1px solid var(--border-light);">
+        <h2 id="checkout-title" style="font-size:1.1rem; font-weight:700; color:var(--brand-navy-900); margin:0 0 0.25rem;">
+          Complete Your Screening
+        </h2>
+        <p style="font-size:0.78rem; color:var(--text-muted); margin:0;">
+          <strong>$9.99</strong> for <strong>5 screening submissions</strong> — use them anytime.
         </p>
+      </div>
 
-        <div class="form-group">
-          <label class="form-label" for="spot-duration">How long have you been tracking this spot?</label>
-          <select class="form-select" id="spot-duration">
-            <option value="new">Noticed within the last few weeks</option>
-            <option value="months">Noticed for 1–6 months</option>
-            <option value="year">Noticed for over a year</option>
-            <option value="lifelong">Long-term spot that recently looked different</option>
-          </select>
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:0.85rem 0; border-bottom:1px solid var(--border-light);">
+        <div>
+          <div style="font-size:0.85rem; font-weight:600; color:var(--text-primary);">Screening package</div>
+          <div style="font-size:0.74rem; color:var(--text-muted);">5 submissions · sold as a bundle only</div>
+        </div>
+        <div style="font-size:1rem; font-weight:800; color:var(--brand-navy-900);">$9.99</div>
+      </div>
+
+      <form id="checkout-form" onsubmit="handlePaymentSubmit(event)">
+        <div class="pay-method-tabs">
+          <button type="button" class="pay-method-tab active" onclick="selectPayMethod(this, 'Card')">
+            <span>💳</span><span>Card</span>
+          </button>
+          <button type="button" class="pay-method-tab" onclick="selectPayMethod(this, 'Cash App Pay')">
+            <span style="color:#16A34A; font-weight:800;">$</span><span>Cash App Pay</span>
+          </button>
+          <button type="button" class="pay-method-tab" onclick="selectPayMethod(this, 'Amazon Pay')">
+            <span style="font-weight:800; color:#D97706;">pay</span><span>Amazon Pay</span>
+          </button>
         </div>
 
-        <div class="form-group">
-          <label class="form-label">Which visual traits have you noticed? (Check all that apply)</label>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem; margin-top:0.5rem;">
-            <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem;">
-              <input type="checkbox" name="trait" value="asymmetry" /> Uneven shape or asymmetry
-            </label>
-            <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem;">
-              <input type="checkbox" name="trait" value="borders" /> Irregular or notched edges
-            </label>
-            <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem;">
-              <input type="checkbox" name="trait" value="growing" /> Noticeable change in size
-            </label>
-            <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem;">
-              <input type="checkbox" name="trait" value="color_shift" /> Multiple or shifting color tones
-            </label>
-            <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem;">
-              <input type="checkbox" name="trait" value="texture" /> Raised or changing surface texture
-            </label>
-            <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem;">
-              <input type="checkbox" name="trait" value="timeline" /> Want to set a baseline for tracking
-            </label>
+        <div style="font-size:0.8rem; color:#0086E6; font-weight:600; margin-bottom:0.75rem; display:flex; align-items:center; gap:0.35rem;">
+          <span>🔒</span><span>Secure, fast checkout with Link</span>
+        </div>
+
+        <div id="card-fields-wrap">
+          <div class="form-group" style="margin-bottom:0.75rem;">
+            <label class="form-label" for="card-number" style="font-size:0.8rem;">Card number</label>
+            <input type="text" id="card-number" class="form-input" placeholder="1234 1234 1234 1234" maxlength="19" required />
           </div>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="additional-notes">Additional Notes</label>
-          <textarea id="additional-notes" class="form-textarea" rows="3" placeholder="Share any helpful visual notes, lighting details, or questions..."></textarea>
-        </div>
-
-        <div style="margin-top:2rem; display:flex; justify-content:space-between;">
-          <button type="button" class="btn-secondary" onclick="goToStep(2)">← Back</button>
-          <button type="button" class="btn-primary" onclick="goToStep(4)">Continue to Delivery →</button>
-        </div>
-      </section>
-
-      <!-- STEP 4: DELIVERY & VERIFICATION -->
-      <section class="form-step-card" id="form-step-4" style="display:none;">
-        <h2 style="font-size:1.4rem; color:var(--brand-navy-900); margin-bottom:0.5rem;">Step 4: Delivery &amp; Confirmation</h2>
-        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1.5rem;">
-          Your Request ID and structured visual summary will be sent securely to this email address.
-        </p>
-
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
-          <div class="form-group">
-            <label class="form-label" for="patient-first-name">First Name</label>
-            <input type="text" id="patient-first-name" class="form-input" required placeholder="Jane" />
+          <div class="form-grid-2" style="gap:0.65rem; margin-bottom:0.75rem;">
+            <div>
+              <label class="form-label" for="card-exp" style="font-size:0.8rem;">Expiration date</label>
+              <input type="text" id="card-exp" class="form-input" placeholder="MM / YY" maxlength="7" required />
+            </div>
+            <div>
+              <label class="form-label" for="card-cvc" style="font-size:0.8rem;">Security code</label>
+              <input type="text" id="card-cvc" class="form-input" placeholder="CVC" maxlength="4" required />
+            </div>
           </div>
-          <div class="form-group">
-            <label class="form-label" for="patient-last-name">Last Name</label>
-            <input type="text" id="patient-last-name" class="form-input" required placeholder="Doe" />
-          </div>
-        </div>
-
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
-          <div class="form-group">
-            <label class="form-label" for="patient-email-submit">Email Address (for Updates)</label>
-            <input type="email" id="patient-email-submit" class="form-input" required placeholder="jane@example.com" />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="patient-state">Region / State</label>
-            <select class="form-select" id="patient-state" required>
-              <option value="">Select Region</option>
-              <option value="CA">California</option>
-              <option value="NY">New York</option>
-              <option value="FL">Florida</option>
-              <option value="TX">Texas</option>
-              <option value="IL">Illinois</option>
-              <option value="PA">Pennsylvania</option>
-              <option value="OH">Ohio</option>
-              <option value="GA">Georgia</option>
-              <option value="NC">North Carolina</option>
-              <option value="MI">Michigan</option>
-              <option value="OTHER">Other Region</option>
+          <div class="form-group" style="margin-bottom:0.85rem;">
+            <label class="form-label" for="card-country" style="font-size:0.8rem;">Country</label>
+            <select id="card-country" class="form-input">
+              <option value="US" selected>United States</option>
+              <option value="PH">Philippines</option>
+              <option value="CA">Canada</option>
             </select>
           </div>
         </div>
 
-        <div style="background:var(--bg-subtle); border:1px solid var(--border-light); border-radius:var(--radius-md); padding:1rem; margin-top:1rem; font-size:0.8rem; color:var(--text-secondary);">
-          <label style="display:flex; align-items:flex-start; gap:0.5rem; margin-bottom:0.5rem;">
-            <input type="checkbox" id="consent-triage" required checked style="margin-top:0.25rem;" />
-            <span>I understand Skin Triage is a visual-tracking and engagement technology platform for personal organization and informational summaries, and does not provide medical advice or diagnosis.</span>
-          </label>
-          <label style="display:flex; align-items:flex-start; gap:0.5rem;">
-            <input type="checkbox" id="consent-privacy" required checked style="margin-top:0.25rem;" />
-            <span>I agree to the <a href="/terms" target="_blank" style="color:var(--brand-teal-600); text-decoration:underline;">Terms of Service</a> and <a href="/privacy" target="_blank" style="color:var(--brand-teal-600); text-decoration:underline;">Privacy &amp; Security Policy</a>.</span>
-          </label>
+        <div style="border:1px solid var(--border-light); border-radius:10px; padding:0.85rem; margin-bottom:1rem; background:#FAFCFE;">
+          <span style="display:inline-block; font-size:0.68rem; font-weight:600; color:var(--text-muted); border:1px solid var(--border-light); border-radius:4px; padding:1px 6px; margin-bottom:0.35rem;">Optional</span>
+          <p style="font-size:0.82rem; font-weight:600; color:var(--text-primary); margin:0 0 0.6rem;">Save my information for faster checkout</p>
+          <div class="form-group" style="margin-bottom:0.55rem;">
+            <label class="form-label" for="link-email" style="font-size:0.78rem;">Email</label>
+            <input type="email" id="link-email" class="form-input" placeholder="you@example.com" />
+          </div>
+          <div class="form-group" style="margin-bottom:0.55rem;">
+            <label class="form-label" for="link-phone" style="font-size:0.78rem;">Mobile number</label>
+            <input type="tel" id="link-phone" class="form-input" placeholder="(555) 123-4567" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="link-name" style="font-size:0.78rem;">Full name</label>
+            <input type="text" id="link-name" class="form-input" placeholder="First and last name" />
+          </div>
         </div>
 
-        <div style="margin-top:2rem; display:flex; justify-content:space-between; align-items:center;">
-          <button type="button" class="btn-secondary" onclick="goToStep(3)">← Back</button>
-          <button type="button" class="btn-primary" style="padding:0.85rem 2rem; font-size:1rem;" onclick="submitScreeningForm()">
-            Submit Visual Check-In →
-          </button>
-        </div>
-      </section>
-
-      <!-- CONFIRMATION SUCCESS VIEW -->
-      <section class="form-step-card" id="form-step-success" style="display:none; text-align:center; padding:3.5rem 2rem;">
-        <div style="width:64px; height:64px; border-radius:50%; background:var(--brand-cyan-50); color:var(--brand-teal-500); display:flex; align-items:center; justify-content:center; margin:0 auto 1.5rem auto;">
-          <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-        </div>
-        <h2 style="font-size:2rem; color:var(--brand-navy-900); margin-bottom:0.75rem;">Check-In Received Successfully</h2>
-        <p style="color:var(--text-secondary); font-size:1.05rem; max-width:540px; margin:0 auto 1.5rem auto;">
-          Your snapshots and visual notes have been encrypted and queued in our engagement pipeline.
+        <button type="submit" id="pay-now-btn" class="btn-primary" style="width:100%; justify-content:center; padding:0.85rem; font-size:0.95rem;">
+          Pay $9.99
+        </button>
+        <p style="text-align:center; font-size:0.74rem; color:var(--text-muted); margin:0.65rem 0 0;">
+          🔒 Secure payment processed by Stripe
         </p>
-
-        <div style="background:var(--bg-subtle); border:1px solid var(--border-clinical); border-radius:var(--radius-md); padding:1.25rem; max-width:380px; margin:0 auto 2rem auto;">
-          <span style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); font-weight:700;">Your Unique Request ID</span>
-          <div style="font-size:1.75rem; font-weight:800; color:var(--brand-navy-900); font-family:monospace; margin-top:0.25rem;" id="generated-request-id">ST-9502</div>
-          <small style="color:var(--text-muted); font-size:0.75rem;">A confirmation email has also been sent to your inbox.</small>
-        </div>
-
-        <div style="display:flex; justify-content:center; gap:1rem; flex-wrap:wrap;">
-          <a href="/my-screenings" class="btn-primary">View Status in Member Portal</a>
-          <a href="/" class="btn-secondary">Return to Home</a>
-        </div>
-      </section>
-
-    </form>
-  </main>
+      </form>
+    </div>
+  </div>
 
   <script>
-    function goToStep(step) {
-      document.querySelectorAll('.form-step-card').forEach(c => c.style.display = 'none');
-      document.getElementById(`form-step-${step}`).style.display = 'block';
-
-      for (let i = 1; i <= 4; i++) {
-        const dot = document.getElementById(`step-dot-${i}`);
-        if (i < step) {
-          dot.className = 'stepper-step completed';
-          dot.innerHTML = '✓';
-        } else if (i === step) {
-          dot.className = 'stepper-step active';
-          dot.innerHTML = i;
-        } else {
-          dot.className = 'stepper-step';
-          dot.innerHTML = i;
-        }
-      }
-      const progressWidths = { 1: '15%', 2: '45%', 3: '75%', 4: '100%' };
-      document.getElementById('stepper-bar').style.width = progressWidths[step] || '15%';
-      window.scrollTo({ top: 100, behavior: 'smooth' });
-    }
-
-    function handlePhotoUpload(e) {
-      const files = e.target.files;
-      const grid = document.getElementById('preview-grid');
-      Array.from(files).forEach((file) => {
-        const reader = new FileReader();
-        reader.onload = function(evt) {
-          const div = document.createElement('div');
-          div.className = 'preview-thumb';
-          div.innerHTML = `
-            <img src="${evt.target.result}" alt="Uploaded snapshot" />
-            <button type="button" class="remove-thumb-btn" aria-label="Remove photo" onclick="this.parentElement.remove()">✕</button>
-          `;
-          grid.appendChild(div);
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function switchBodyMap(imageName, btn) {
-      document.getElementById('body-map-active-img').src = `assets/${imageName}`;
-      document.querySelectorAll('.body-map-controls button').forEach(b => {
-        b.className = 'btn-secondary';
-      });
-      btn.className = 'btn-primary';
-    }
-
-    function placeMarker(e) {
-      const frame = document.getElementById('body-map-canvas');
-      const rect = frame.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-
-      const pin = document.getElementById('pinpoint-marker');
-      pin.style.left = `${x}px`;
-      pin.style.top = `${y}px`;
-      pin.style.display = 'block';
-    }
-
     // ZIP Code Gate Logic — only 32159 is currently enabled for screening
     const COVERAGE_ZIPS = {
       '32159': { city: 'Lady Lake, FL' }
@@ -694,7 +876,7 @@
       banner.innerHTML = `
         <strong>Available in ${locationLabel}</strong> — Licensed clinical reviewers are active in your area.
         <div style="margin-top:0.55rem;">
-          <button type="button" class="btn-primary" onclick="proceedToWorkflow('${zip}')" style="padding:0.45rem 0.95rem; font-size:0.82rem; border-radius:var(--radius-sm);">
+          <button type="button" class="btn-primary" onclick="proceedToWorkflow('${zip}')" style="padding:0.45rem 0.95rem; font-size:0.82rem;">
             Continue to Submission →
           </button>
         </div>
@@ -704,7 +886,7 @@
         if (document.getElementById('zip-gate-section').style.display !== 'none') {
           proceedToWorkflow(zip);
         }
-      }, 900);
+      }, 800);
     }
 
     function handleWaitlistSubmit(e) {
@@ -729,14 +911,303 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    async function submitScreeningForm() {
+    // Image Upload Preview Logic (up to 3 images)
+    let uploadedImages = [];
+    function handleImageFiles(fileList) {
+      const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+      const remaining = 3 - uploadedImages.length;
+      files.slice(0, remaining).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          uploadedImages.push({ name: file.name, url: ev.target.result });
+          renderImagePreviews();
+        };
+        reader.readAsDataURL(file);
+      });
+      const input = document.getElementById('image-input');
+      if (input) input.value = '';
+    }
+
+    function removeImage(idx) {
+      uploadedImages.splice(idx, 1);
+      renderImagePreviews();
+    }
+
+    function renderImagePreviews() {
+      const dropzone = document.getElementById('upload-dropzone');
+      const box = document.getElementById('upload-preview-box');
+      const grid = document.getElementById('upload-preview-grid');
+      const addWrap = document.getElementById('add-more-wrap');
+      const addBtn = document.getElementById('add-more-images-btn');
+      const note = document.getElementById('upload-count-note');
+      grid.innerHTML = '';
+
+      if (uploadedImages.length === 0) {
+        dropzone.style.display = 'block';
+        box.style.display = 'none';
+        note.textContent = '';
+        return;
+      }
+
+      dropzone.style.display = 'none';
+      box.style.display = 'block';
+      grid.className = uploadedImages.length === 1 ? 'upload-preview-grid single' : 'upload-preview-grid';
+
+      uploadedImages.forEach((img, idx) => {
+        const item = document.createElement('div');
+        item.className = 'upload-preview-item';
+        item.innerHTML = `
+          <img src="${img.url}" alt="Preview ${idx + 1}" />
+          <button type="button" class="upload-remove-btn" onclick="removeImage(${idx})" aria-label="Remove image">
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+          ${idx === 0 ? '<span class="primary-photo-tag">Primary</span>' : ''}
+        `;
+        grid.appendChild(item);
+      });
+
+      if (uploadedImages.length < 3) {
+        addWrap.style.display = 'block';
+        addBtn.textContent = `Add More Images (${uploadedImages.length}/3)`;
+      } else {
+        addWrap.style.display = 'none';
+      }
+      note.textContent = `${uploadedImages.length}/3 images · PNG, JPG up to 10MB each`;
+    }
+
+    // Interactive Body Map Logic
+    let currentBodyView = 'front';
+    function updateBodyMapImage() {
+      const genderVal = document.getElementById('gender')?.value;
+      const isFemale = genderVal === 'female';
+      const img = document.getElementById('body-map-img');
+      if (!img) return;
+      if (currentBodyView === 'front') {
+        img.src = isFemale ? 'assets/body_female_front.png' : 'assets/body_front.png';
+      } else {
+        img.src = isFemale ? 'assets/body_female_back.png' : 'assets/body_back.png';
+      }
+    }
+
+    document.getElementById('gender')?.addEventListener('change', updateBodyMapImage);
+
+    function setBodyView(view) {
+      currentBodyView = view;
+      const frontBtn = document.getElementById('body-btn-front');
+      const backBtn = document.getElementById('body-btn-back');
+      const label = document.getElementById('body-view-label');
+      if (view === 'front') {
+        frontBtn.className = 'btn-primary';
+        backBtn.className = 'btn-secondary';
+        label.textContent = 'Front';
+      } else {
+        frontBtn.className = 'btn-secondary';
+        backBtn.className = 'btn-primary';
+        label.textContent = 'Back';
+      }
+      updateBodyMapImage();
+    }
+
+    function placeBodyMarker(e) {
+      const canvas = document.getElementById('body-map-canvas');
+      const rect = canvas.getBoundingClientRect();
+      const xPct = Math.round(((e.clientX - rect.left) / rect.width) * 100);
+      const yPct = Math.round(((e.clientY - rect.top) / rect.height) * 100);
+      const pin = document.getElementById('body-pin-marker');
+      pin.style.left = `${xPct}%`;
+      pin.style.top = `${yPct}%`;
+      pin.style.display = 'block';
+      document.getElementById('lesion_location').value = `${currentBodyView}:${xPct}%,${yPct}%`;
+      document.getElementById('body-tap-hint').textContent = `Location marked on ${currentBodyView} view (${xPct}%, ${yPct}%). Tap anywhere to adjust.`;
+    }
+
+    function toggleNoHistory(cb) {
+      if (cb.checked) {
+        document.querySelectorAll('.history-opt').forEach(el => { el.checked = false; });
+      }
+    }
+
+    function clearNoHistory() {
+      document.getElementById('no_history').checked = false;
+    }
+
+    function handleScreeningSubmit(e) {
+      e.preventDefault();
+      const err = document.getElementById('screening-error-msg');
+      err.style.display = 'none';
+
+      if (uploadedImages.length === 0) {
+        err.textContent = 'Please upload at least one image of the skin area.';
+        err.style.display = 'block';
+        return;
+      }
+      if (!document.getElementById('upload-consent').checked) {
+        err.textContent = 'Please consent to sharing your submission with a reviewer and receiving status emails.';
+        err.style.display = 'block';
+        return;
+      }
+      if (!document.getElementById('terms-consent').checked) {
+        err.textContent = 'Please agree to the Terms and Conditions and Privacy Policy to continue.';
+        err.style.display = 'block';
+        return;
+      }
+
       const reqId = 'ST-' + Math.floor(1000 + Math.random() * 9000);
       document.getElementById('generated-request-id').textContent = reqId;
-
-      document.querySelectorAll('.form-step-card').forEach(c => c.style.display = 'none');
-      document.getElementById('form-step-success').style.display = 'block';
-      document.getElementById('stepper-bar').style.width = '100%';
+      startUploadProgressAndCheckout();
     }
+
+    const UPLOAD_STEPS = [
+      'Verifying your submission...',
+      'Securely uploading your image...',
+      'Encrypting health information...',
+      'Matching licensed reviewer...',
+      'Preparing checkout...'
+    ];
+
+    function startUploadProgressAndCheckout() {
+      const screen = document.getElementById('upload-progress-screen');
+      const titleEl = document.getElementById('loader-step-title');
+      const countEl = document.getElementById('loader-step-count');
+      const dots = document.querySelectorAll('#loader-dots .loader-dot');
+      screen.style.display = 'flex';
+
+      let step = 0;
+      function renderStep() {
+        titleEl.textContent = UPLOAD_STEPS[step];
+        countEl.textContent = `Step ${step + 1} of 5`;
+        dots.forEach((d, idx) => {
+          d.className = 'loader-dot' + (idx < step ? ' done' : idx === step ? ' active' : '');
+        });
+      }
+      renderStep();
+
+      const timer = setInterval(() => {
+        step++;
+        if (step < UPLOAD_STEPS.length) {
+          renderStep();
+        } else {
+          clearInterval(timer);
+          screen.style.display = 'none';
+          document.getElementById('checkout-modal').style.display = 'flex';
+        }
+      }, 650);
+    }
+
+    function selectPayMethod(btn, method) {
+      document.querySelectorAll('.pay-method-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const cardFields = document.getElementById('card-fields-wrap');
+      const isCard = method === 'Card';
+      cardFields.style.display = isCard ? 'block' : 'none';
+      cardFields.querySelectorAll('input').forEach(inp => {
+        if (isCard) inp.setAttribute('required', 'required');
+        else inp.removeAttribute('required');
+      });
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkout-modal').style.display = 'none';
+    }
+
+    function handlePaymentSubmit(e) {
+      e.preventDefault();
+      const payBtn = document.getElementById('pay-now-btn');
+      payBtn.disabled = true;
+      payBtn.textContent = 'Processing payment...';
+      setTimeout(() => {
+        payBtn.disabled = false;
+        payBtn.textContent = 'Pay $9.99';
+        closeCheckoutModal();
+        document.getElementById('screening-form-card').style.display = 'none';
+        document.getElementById('screening-success-card').style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 900);
+    }
+
+    // Custom Branded Select Dropdown Enhancer
+    (function initCustomSelects() {
+      const selects = document.querySelectorAll('select.form-input');
+      selects.forEach(sel => {
+        if (sel.dataset.enhanced) return;
+        sel.dataset.enhanced = '1';
+        sel.style.display = 'none';
+
+        const wrap = document.createElement('div');
+        wrap.className = 'st-select-wrap';
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'st-select-trigger placeholder';
+        trigger.setAttribute('aria-haspopup', 'listbox');
+        trigger.setAttribute('aria-expanded', 'false');
+
+        const labelSpan = document.createElement('span');
+        const selectedOpt = sel.options[sel.selectedIndex];
+        labelSpan.textContent = selectedOpt ? selectedOpt.textContent : 'Select...';
+        if (selectedOpt && !selectedOpt.disabled) trigger.classList.remove('placeholder');
+
+        const chevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        chevron.setAttribute('width', '16');
+        chevron.setAttribute('height', '16');
+        chevron.setAttribute('viewBox', '0 0 24 24');
+        chevron.setAttribute('fill', 'none');
+        chevron.setAttribute('stroke', '#617385');
+        chevron.setAttribute('stroke-width', '2');
+        chevron.innerHTML = '<path d="m6 9 6 6 6-6"/>';
+
+        trigger.appendChild(labelSpan);
+        trigger.appendChild(chevron);
+
+        const menu = document.createElement('div');
+        menu.className = 'st-select-menu';
+        menu.setAttribute('role', 'listbox');
+
+        Array.from(sel.options).forEach((opt, idx) => {
+          if (opt.disabled && idx === 0) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'st-select-option' + (opt.selected ? ' selected' : '');
+          btn.textContent = opt.textContent;
+          btn.dataset.value = opt.value;
+          btn.addEventListener('click', () => {
+            sel.value = opt.value;
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+            labelSpan.textContent = opt.textContent;
+            trigger.classList.remove('placeholder');
+            menu.querySelectorAll('.st-select-option').forEach(o => o.classList.remove('selected'));
+            btn.classList.add('selected');
+            wrap.classList.remove('open');
+            trigger.setAttribute('aria-expanded', 'false');
+          });
+          menu.appendChild(btn);
+        });
+
+        trigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const wasOpen = wrap.classList.contains('open');
+          document.querySelectorAll('.st-select-wrap.open').forEach(w => {
+            w.classList.remove('open');
+            w.querySelector('.st-select-trigger')?.setAttribute('aria-expanded', 'false');
+          });
+          if (!wasOpen) {
+            wrap.classList.add('open');
+            trigger.setAttribute('aria-expanded', 'true');
+          }
+        });
+
+        wrap.appendChild(trigger);
+        wrap.appendChild(menu);
+        sel.parentNode.insertBefore(wrap, sel.nextSibling);
+      });
+
+      document.addEventListener('click', () => {
+        document.querySelectorAll('.st-select-wrap.open').forEach(w => {
+          w.classList.remove('open');
+          w.querySelector('.st-select-trigger')?.setAttribute('aria-expanded', 'false');
+        });
+      });
+    })();
   </script>
 </body>
 </html>

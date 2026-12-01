@@ -1,33 +1,31 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-
 :root {
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-serif: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-cursive: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-serif: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-cursive: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
-  /* Brand Colors: Modern Technology & Consumer Engagement Palette */
-  --brand-navy-950: #021220;
-  --brand-navy-900: #0B192C;
-  --brand-navy-800: #0F2942;
-  --brand-navy-700: #163B5C;
+  /* Brand Colors: Exact skintriage.org palette */
+  --brand-navy-950: #022B42;
+  --brand-navy-900: #023855;
+  --brand-navy-800: #04496D;
+  --brand-navy-700: #0B5B84;
   --brand-teal-600: #008779;
   --brand-teal-500: #00A896;
   --brand-teal-400: #20C4B2;
-  --brand-cyan-500: #0284C7;
+  --brand-cyan-500: #0086E6;
   --brand-cyan-100: #E0F2FE;
-  --brand-cyan-50: #F0F9FF;
+  --brand-cyan-50: #F4F8FB;
 
   /* Clean Tech Neutral & Surface System */
   --bg-primary: #FFFFFF;
-  --bg-subtle: #F8FAFC;
+  --bg-subtle: #F9FAFB;
   --bg-card: #FFFFFF;
-  --bg-muted: #F1F5F9;
-  --bg-clinical-tint: #F0F7FA;
+  --bg-muted: #EDF1F5;
+  --bg-clinical-tint: #F4F8FB;
 
-  --text-primary: #0A192F;
-  --text-secondary: #475569;
-  --text-muted: #64748B;
-  --text-light: #94A3B8;
+  --text-primary: #1D2630;
+  --text-secondary: #617385;
+  --text-muted: #617385;
+  --text-light: #8B9AA8;
 
   --border-light: #E2E8F0;
   --border-clinical: rgba(0, 168, 150, 0.22);
@@ -205,11 +203,9 @@ img {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--border-light);
-  box-shadow: 0 2px 12px rgba(0, 43, 66, 0.04);
+  background: #FFFFFF;
+  border-bottom: 1px solid #E2E8F0;
+  box-shadow: 0 1px 4px rgba(11, 25, 44, 0.04);
   transition: all 0.25s ease;
 }
 
@@ -263,7 +259,7 @@ img {
   left: 0;
   width: 100%;
   height: 2px;
-  background: var(--brand-teal-500);
+  background: var(--brand-cyan-500);
   border-radius: 2px;
 }
 
@@ -338,15 +334,15 @@ img {
 }
 
 .btn-primary {
-  background: #0284C7;
+  background: var(--brand-cyan-500);
   color: #FFFFFF;
   font-size: 0.925rem;
   font-weight: 600;
-  padding: 0.75rem 1.6rem;
-  border-radius: var(--radius-md);
-  border: none;
-  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.22);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 0.72rem 1.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--brand-cyan-500);
+  box-shadow: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -354,29 +350,31 @@ img {
 }
 
 .btn-primary:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3);
+  transform: none;
+  box-shadow: none;
   background: #0369A1;
+  border-color: #0369A1;
 }
 
 .btn-secondary {
   background: #FFFFFF;
-  color: var(--brand-navy-900);
-  border: 1px solid var(--border-light);
+  color: var(--brand-cyan-500);
+  border: 1.5px solid var(--brand-cyan-500);
   font-size: 0.925rem;
   font-weight: 600;
-  padding: 0.7rem 1.4rem;
-  border-radius: var(--radius-full);
+  padding: 0.68rem 1.35rem;
+  border-radius: 6px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  transition: all 0.2s ease;
+  transition: all 0.15s ease;
 }
 
 .btn-secondary:hover {
-  background: var(--bg-subtle);
-  border-color: var(--brand-navy-800);
+  background: var(--brand-cyan-50);
+  border-color: #0369A1;
+  color: #0369A1;
 }
 
 .btn-ghost {
@@ -527,12 +525,12 @@ img {
 }
 
 /* =========================================================================
-   LITE ON-BRAND HERO SECTION
+   LITE CLINICAL HERO SECTION (Lee Health-inspired clean healthcare look)
    ========================================================================= */
 .hero-large-bg-section {
   position: relative;
-  padding: 5.5rem 0 4.5rem 0;
-  background: linear-gradient(180deg, #F0F7FF 0%, #FFFFFF 100%);
+  padding: 4.75rem 0 4.25rem 0;
+  background: var(--brand-cyan-50);
   border-bottom: 1px solid var(--border-light);
 }
 
@@ -543,7 +541,7 @@ img {
 .hero-large-content-wrapper {
   position: relative;
   z-index: 2;
-  max-width: 780px;
+  max-width: 896px;
   margin: 0 auto;
   text-align: center;
 }
@@ -552,35 +550,42 @@ img {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.35rem;
+  gap: 1.25rem;
 }
 
 .hero-large-title {
   font-family: var(--font-sans);
   font-weight: 800;
-  font-size: clamp(2.5rem, 4.5vw, 3.5rem);
+  font-size: 3.75rem;
   letter-spacing: -0.025em;
-  line-height: 1.15;
-  color: var(--brand-navy-900);
+  line-height: 1.1;
+  color: #023856;
 }
 
 .hero-large-title.hero-cursive-title {
   font-family: var(--font-sans);
   font-style: normal;
   font-weight: 800;
-  font-size: clamp(2.5rem, 4.5vw, 3.5rem);
+  font-size: 3.75rem;
   letter-spacing: -0.025em;
-  line-height: 1.15;
+  line-height: 1.1;
   padding-bottom: 0;
-  color: var(--brand-navy-900);
+  color: #023856;
   text-shadow: none;
 }
 
+@media (max-width: 639px) {
+  .hero-large-title,
+  .hero-large-title.hero-cursive-title {
+    font-size: 2.25rem;
+  }
+}
+
 .hero-large-desc {
-  font-size: 1.125rem;
-  color: var(--text-secondary);
-  line-height: 1.7;
-  max-width: 660px;
+  font-size: 1.25rem;
+  color: var(--text-muted);
+  line-height: 1.625;
+  max-width: 42rem;
   margin: 0 auto;
 }
 
@@ -742,44 +747,44 @@ img {
 }
 
 .step-card {
-  background: var(--bg-card);
+  background: var(--brand-cyan-50);
   border: 1px solid var(--border-light);
-  border-radius: var(--radius-lg);
-  padding: 2.75rem 2.25rem;
+  border-radius: 12px;
+  padding: 2.25rem 2rem;
   position: relative;
-  box-shadow: var(--shadow-sm);
-  transition: all 0.25s ease;
+  box-shadow: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
   display: flex;
   flex-direction: column;
 }
 
 .step-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-lg);
-  border-color: var(--border-clinical);
+  transform: none;
+  box-shadow: 0 4px 12px rgba(0, 107, 158, 0.08);
+  border-color: var(--brand-cyan-500);
 }
 
 .step-number {
   position: absolute;
   top: 1.5rem;
   right: 1.5rem;
-  font-size: 1.5rem;
+  font-size: 1.35rem;
   font-weight: 800;
-  color: var(--brand-cyan-100);
-  font-family: var(--font-serif);
+  color: rgba(0, 107, 158, 0.22);
+  font-family: var(--font-sans);
 }
 
 .step-icon-wrapper {
-  width: 60px;
-  height: 60px;
-  border-radius: var(--radius-md);
-  background: var(--brand-cyan-50);
-  border: 1px solid var(--border-clinical);
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-light);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--brand-teal-500);
-  margin-bottom: 1.75rem;
+  color: var(--brand-cyan-500);
+  margin-bottom: 1.5rem;
 }
 
 .step-card h3 {
@@ -933,20 +938,20 @@ img {
 }
 
 .clinical-case-card {
-  background: var(--bg-card);
+  background: #FFFFFF;
   border: 1px solid var(--border-light);
-  border-radius: var(--radius-lg);
+  border-radius: 12px;
   overflow: hidden;
-  box-shadow: var(--shadow-sm);
-  transition: all 0.25s ease;
+  box-shadow: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
   display: flex;
   flex-direction: column;
 }
 
 .clinical-case-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-lg);
-  border-color: rgba(0, 43, 66, 0.2);
+  transform: none;
+  box-shadow: 0 6px 18px rgba(0, 107, 158, 0.08);
+  border-color: var(--brand-cyan-500);
 }
 
 .case-image-wrapper {
@@ -1033,83 +1038,120 @@ img {
   color: var(--brand-teal-500);
 }
 
-/* EXPANDED EPIDEMIOLOGY STATS BANNER */
+/* EPIDEMIOLOGY STATS CARDS (Lee Health-style clean light cards) */
 .stats-banner {
-  background: linear-gradient(135deg, var(--brand-navy-950) 0%, var(--brand-navy-900) 100%);
-  border-radius: var(--radius-xl);
-  color: #FFFFFF;
-  padding: 4rem 3.5rem;
-  margin-top: 3.5rem;
-  box-shadow: var(--shadow-xl);
+  background: transparent;
+  border-radius: 0;
+  color: var(--text-primary);
+  padding: 0;
+  margin-top: 2.5rem;
+  box-shadow: none;
 }
 
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 2.5rem;
+  gap: 1.25rem;
   text-align: center;
-  divide-x: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 .stat-item {
-  padding: 0 1.5rem;
+  background: var(--brand-cyan-50);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 1.75rem 1.25rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-item:hover {
+  border-color: rgba(0, 134, 230, 0.35);
+  box-shadow: var(--shadow-sm);
 }
 
 .stat-item:first-child {
-  padding-left: 0;
+  padding-left: 1.25rem;
 }
 
 .stat-value {
-  font-size: 3.25rem;
+  font-size: 2.35rem;
   font-weight: 800;
   line-height: 1.1;
   margin-bottom: 0.5rem;
 }
 
 .stat-value.urgent {
-  color: #F87171;
+  color: #DC2626;
 }
 
 .stat-value.highlight {
-  color: var(--brand-teal-400);
+  color: var(--brand-cyan-500);
 }
 
 .stat-label {
-  font-size: 0.95rem;
-  color: #CBD5E1;
-  line-height: 1.55;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
 }
 
 .stats-source {
-  margin-top: 2.5rem;
+  margin-top: 1.5rem;
   text-align: center;
-  font-size: 0.825rem;
-  color: #94A3B8;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  padding-top: 1.5rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  border-top: none;
+  padding-top: 0;
 }
 
-/* EXPANDED MISSION & SURVIVAL SPLIT */
+/* EXPANDED MISSION & SURVIVAL SPLIT (Lee Health-style clinical blue band) */
 .mission-split-section {
-  padding: 6.5rem 0;
-  background: var(--bg-subtle);
-  border-top: 1px solid var(--border-light);
-  border-bottom: 1px solid var(--border-light);
+  padding: 5.5rem 0;
+  background: var(--brand-cyan-500);
+  color: #FFFFFF;
+  border-top: none;
+  border-bottom: none;
+}
+
+.mission-split-section .section-title,
+.mission-split-section h2,
+.mission-split-section p,
+.mission-split-section strong {
+  color: #FFFFFF !important;
+}
+
+.mission-split-section .btn-secondary {
+  background: #FFFFFF;
+  color: var(--brand-cyan-500);
+  border-color: #FFFFFF;
+}
+
+.mission-split-section .btn-secondary:hover {
+  background: var(--brand-cyan-50);
+  color: #0369A1;
 }
 
 .mission-grid {
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 4.5rem;
-  align-items: center;
+  max-width: 760px;
+  margin: 0 auto;
+  text-align: center;
 }
 
 .survival-comparison-box {
   background: #FFFFFF;
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-xl);
-  padding: 2.75rem;
-  box-shadow: var(--shadow-md);
+  color: var(--text-primary);
+  border: none;
+  border-radius: 24px 0 24px 24px;
+  padding: 2.5rem;
+  box-shadow: -10px 10px 0 rgba(11, 25, 44, 0.22);
+}
+
+.survival-comparison-box p,
+.survival-comparison-box strong {
+  color: var(--text-secondary) !important;
+}
+
+.survival-comparison-box .survival-stage-title,
+.survival-comparison-box h3 {
+  color: var(--brand-navy-900) !important;
 }
 
 .survival-bar-item {
@@ -1358,18 +1400,18 @@ img {
 
 /* FINAL REASSURING CONSULTATION BANNER */
 .final-consult-section {
-  padding: 6rem 0;
-  background: linear-gradient(180deg, #FFFFFF 0%, var(--bg-clinical-tint) 100%);
+  padding: 5.5rem 0;
+  background: #FFFFFF;
 }
 
 .final-consult-card {
-  background: linear-gradient(135deg, var(--brand-navy-900) 0%, var(--brand-navy-800) 100%);
-  border-radius: var(--radius-xl);
+  background: var(--brand-cyan-500);
+  border-radius: 24px 0 24px 24px;
   color: #FFFFFF;
-  padding: 4.5rem 3.5rem;
+  padding: 4rem 3.25rem;
   text-align: center;
-  box-shadow: var(--shadow-xl);
-  max-width: 1180px;
+  box-shadow: -10px 10px 0 rgba(11, 25, 44, 0.14);
+  max-width: 1100px;
   margin: 0 auto;
   position: relative;
   overflow: hidden;
@@ -1397,13 +1439,13 @@ img {
   flex-wrap: wrap;
 }
 
-/* Site Footer */
+/* Site Footer (Lee Health-style crisp white footer + solid medical blue bar) */
 .site-footer {
-  background: var(--brand-navy-950);
-  color: #94A3B8;
-  padding-top: 5rem;
-  padding-bottom: 4rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: #FFFFFF;
+  color: #475569;
+  padding-top: 4.5rem;
+  padding-bottom: 0;
+  border-top: 1px solid #E2E8F0;
 }
 
 .footer-grid {
@@ -1416,17 +1458,17 @@ img {
 .footer-brand p {
   font-size: 0.925rem;
   line-height: 1.65;
-  margin-top: 1.25rem;
-  color: #CBD5E1;
+  margin-top: 1.15rem;
+  color: #475569;
   max-width: 360px;
 }
 
 .footer-col h4 {
-  color: #FFFFFF;
+  color: var(--brand-cyan-500);
   font-size: 1rem;
   font-weight: 700;
-  margin-bottom: 1.35rem;
-  letter-spacing: 0.02em;
+  margin-bottom: 1.25rem;
+  letter-spacing: 0.01em;
 }
 
 .footer-links {
@@ -1437,21 +1479,23 @@ img {
 }
 
 .footer-links a {
-  color: #94A3B8;
+  color: #1E293B;
   font-size: 0.9rem;
+  font-weight: 500;
   transition: color 0.15s ease;
 }
 
 .footer-links a:hover {
-  color: #FFFFFF;
+  color: var(--brand-cyan-500);
 }
 
 .legal-disclaimer-box {
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  padding-top: 2.25rem;
-  font-size: 0.84rem;
+  border-top: 1px solid #E2E8F0;
+  padding-top: 2rem;
+  padding-bottom: 2.25rem;
+  font-size: 0.83rem;
   line-height: 1.7;
-  color: #94A3B8;
+  color: #64748B;
 }
 
 .legal-disclaimer-box p {
@@ -1466,7 +1510,7 @@ img {
 }
 
 .legal-emergency-warn {
-  color: #E2E8F0;
+  color: #0F172A;
   background: transparent;
   border: none;
   padding: 0;
@@ -1478,16 +1522,17 @@ img {
 }
 
 .footer-bottom-bar {
-  margin-top: 2rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  margin-top: 0;
+  padding: 1.5rem 0 2.5rem;
+  border-top: 1px solid var(--border-light);
+  background: transparent;
+  color: var(--text-muted);
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.75rem;
   font-size: 0.8rem;
-  color: #64748B;
 }
 
 .footer-bottom-links {
@@ -1572,22 +1617,115 @@ img {
 .form-select,
 .form-textarea {
   width: 100%;
-  padding: 0.8rem 1.1rem;
+  padding: 0.7rem 0.95rem;
   border: 1px solid var(--border-light);
-  border-radius: var(--radius-md);
+  border-radius: 8px;
   font-family: inherit;
   font-size: 0.925rem;
   color: var(--text-primary);
   background: #FFFFFF;
-  transition: all 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+select.form-input,
+.form-select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  padding-right: 2.5rem;
+  cursor: pointer;
+  background-color: #FFFFFF;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23617385' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 16px 16px;
+}
+
+select.form-input:hover,
+.form-select:hover {
+  border-color: #94A3B8;
 }
 
 .form-input:focus,
 .form-select:focus,
 .form-textarea:focus {
   outline: none;
-  border-color: var(--brand-teal-500);
-  box-shadow: 0 0 0 3px rgba(0, 168, 150, 0.15);
+  border-color: var(--brand-cyan-500);
+  box-shadow: 0 0 0 3px rgba(0, 134, 230, 0.14);
+}
+
+/* Custom Branded Select Dropdown (matches skintriage.org colored highlight) */
+.st-select-wrap {
+  position: relative;
+  width: 100%;
+}
+.st-select-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.7rem 0.95rem;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  background: #FFFFFF;
+  font-family: inherit;
+  font-size: 0.925rem;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.st-select-trigger.placeholder {
+  color: var(--text-muted);
+}
+.st-select-trigger:hover {
+  border-color: #94A3B8;
+}
+.st-select-wrap.open .st-select-trigger,
+.st-select-trigger:focus {
+  outline: none;
+  border-color: var(--brand-cyan-500);
+  box-shadow: 0 0 0 3px rgba(0, 134, 230, 0.14);
+}
+.st-select-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  background: #FFFFFF;
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  padding: 4px;
+  box-shadow: 0 10px 28px rgba(2, 56, 85, 0.14);
+  max-height: 260px;
+  overflow-y: auto;
+}
+.st-select-wrap.open .st-select-menu {
+  display: block;
+}
+.st-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.88rem;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.1s ease, color 0.1s ease;
+}
+.st-select-option:hover,
+.st-select-option.selected {
+  background: #0EA5E9;
+  color: #FFFFFF;
 }
 
 /* =========================================================================
@@ -1825,8 +1963,9 @@ img {
     height: 42px;
   }
 
-  .hero-large-title {
-    font-size: 2.85rem;
+  .hero-large-title,
+  .hero-large-title.hero-cursive-title {
+    font-size: 3.75rem;
   }
   .hero-large-title span.tagline-accent {
     font-size: 2.45rem;
@@ -1905,9 +2044,10 @@ img {
     gap: 1.15rem;
   }
 
-  .hero-large-title {
-    font-size: 2.15rem;
-    line-height: 1.18;
+  .hero-large-title,
+  .hero-large-title.hero-cursive-title {
+    font-size: 2.25rem;
+    line-height: 1.15;
     word-break: break-word;
   }
 

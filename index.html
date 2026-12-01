@@ -6,7 +6,7 @@
   <title>Skin Triage - Spot Early, Live Fully</title>
   <meta name="description" content="Send photos of a skin spot and have them analyzed by licensed healthcare professionals. Quick, secure, and confidential." />
   <link rel="icon" type="image/png" href="assets/logo.png" />
-  <link rel="stylesheet" href="index.css" />
+  <link rel="stylesheet" href="index.css?v=3" />
   <script>
     function googleTranslateElementInit() {
       if (window.google && window.google.translate) {
@@ -45,14 +45,12 @@
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
               <div>
                 <strong style="display:block; color:var(--brand-navy-900);">For Dermatologists</strong>
-                <small style="color:var(--text-muted); font-size:0.75rem;">Join provider network &amp; referrals</small>
               </div>
             </a>
             <a href="/for-employers" class="dropdown-link" role="menuitem">
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
               <div>
                 <strong style="display:block; color:var(--brand-navy-900);">For Employers</strong>
-                <small style="color:var(--text-muted); font-size:0.75rem;">Convenient team skin screenings</small>
               </div>
             </a>
           </div>
@@ -109,16 +107,16 @@
           </a>
         </div>
 
-        <div class="trust-signals-row" style="justify-content:center; margin-top: 0.5rem; border-top: 1px solid var(--border-light); padding-top: 1.25rem; width:100%;">
-          <div class="trust-signal-item" style="color: var(--text-secondary);">
+        <div class="trust-signals-row" style="display:flex; flex-wrap:wrap; flex-direction:row; align-items:center; justify-content:center; gap:1.75rem; margin-top: 0.5rem; border-top: 1px solid var(--border-light); padding-top: 1.25rem; width:100%;">
+          <div class="trust-signal-item" style="display:inline-flex; align-items:center; gap:0.45rem; font-size:0.875rem; color: var(--text-secondary);">
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0284C7" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             <span>Reviewed by licensed professionals</span>
           </div>
-          <div class="trust-signal-item" style="color: var(--text-secondary);">
+          <div class="trust-signal-item" style="display:inline-flex; align-items:center; gap:0.45rem; font-size:0.875rem; color: var(--text-secondary);">
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0284C7" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             <span>Private &amp; encrypted</span>
           </div>
-          <div class="trust-signal-item" style="color: var(--text-secondary);">
+          <div class="trust-signal-item" style="display:inline-flex; align-items:center; gap:0.45rem; font-size:0.875rem; color: var(--text-secondary);">
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0284C7" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
             <span>Clear next steps</span>
           </div>
@@ -137,6 +135,9 @@
   <section class="mission-split-section" id="mission">
     <div class="container mission-grid">
       <div>
+        <div style="display:inline-flex; align-items:center; justify-content:center; margin-bottom:1rem;">
+          <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+        </div>
         <h2 class="section-title">Our Mission: No One Should Ever Die from Skin Concerns</h2>
         <p style="font-size:1.05rem; color:var(--text-secondary); line-height:1.7; margin-bottom:1.5rem;">
           We believe early detection, expert review, and accessible care can help people get to the right next step sooner.
@@ -144,47 +145,11 @@
         <p style="font-size:0.95rem; color:var(--text-secondary); line-height:1.7; margin-bottom:1.5rem;">
           <strong style="color:var(--brand-navy-900);">Uncertainty leads to waiting. Waiting can limit options.</strong> We created Skin Triage to remove that barrier.
         </p>
-        <div style="display:flex; gap:1rem; align-items:center;">
+        <div style="display:flex; gap:1rem; justify-content:center; align-items:center;">
           <a href="/about" class="btn-secondary">
             Learn More About Our Mission →
           </a>
         </div>
-      </div>
-
-      <div class="survival-comparison-box">
-        <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:1.25rem;">
-          <svg aria-hidden="true" width="20" height="20" color="var(--brand-teal-500)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-          <h3 style="font-size:1.15rem; color:var(--brand-navy-900);">Stage Determines Survival</h3>
-        </div>
-        <p style="font-size:0.875rem; color:var(--text-muted); margin-bottom:1.5rem;">
-          When melanoma is found early (localized), 5-year survival is dramatically higher than when it spreads.
-        </p>
-
-        <div class="survival-bar-item">
-          <div class="survival-bar-header">
-            <span class="survival-stage-title">Localized Melanoma (Found Early)</span>
-            <span class="survival-stage-rate good">~99%</span>
-          </div>
-          <div class="survival-progress-track">
-            <div class="survival-progress-fill good" style="width: 99%;"></div>
-          </div>
-          <small style="font-size:0.75rem; color:var(--text-muted); display:block; margin-top:0.35rem;">5-year survival rate when melanoma is found before it spreads</small>
-        </div>
-
-        <div class="survival-bar-item" style="margin-bottom:0.75rem;">
-          <div class="survival-bar-header">
-            <span class="survival-stage-title">Distant Spread (Delayed Evaluation)</span>
-            <span class="survival-stage-rate poor">~34.6%</span>
-          </div>
-          <div class="survival-progress-track">
-            <div class="survival-progress-fill poor" style="width: 34.6%;"></div>
-          </div>
-          <small style="font-size:0.75rem; color:var(--text-muted); display:block; margin-top:0.35rem;">Waiting can limit options when a concerning spot goes unchecked</small>
-        </div>
-
-        <p style="font-size:0.725rem; color:var(--text-light); text-align:right; margin-top:1rem;">
-          Source: National Cancer Institute SEER data (2015–2021).
-        </p>
       </div>
     </div>
   </section>
@@ -607,7 +572,7 @@
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
-          <img src="assets/logo.png" alt="Skin Triage" style="height:48px; width:auto; filter:brightness(0) invert(1);" />
+          <img src="assets/logo.png" alt="Skin Triage" style="height:48px; width:auto;" />
           <p>
             Fast, private skin-spot review by licensed healthcare professionals.
           </p>
@@ -658,7 +623,7 @@
 
       <div class="footer-bottom-bar">
         <span>© 2026 Skin Triage LLC. All rights reserved.</span>
-        <span style="font-family: var(--font-serif); font-style: italic; color: var(--brand-teal-400); font-size: 0.9rem;">Spot Early, Live Fully</span>
+        <span style="color:var(--brand-navy-900); font-weight:600; font-size:0.85rem;">Spot Early, Live Fully</span>
       </div>
     </div>
   </footer>
