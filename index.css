@@ -1073,14 +1073,14 @@ img {
 }
 
 .stat-value {
-  font-size: 2.35rem;
+  font-size: 1.875rem;
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1.15;
   margin-bottom: 0.5rem;
 }
 
 .stat-value.urgent {
-  color: #DC2626;
+  color: var(--brand-navy-900);
 }
 
 .stat-value.highlight {
