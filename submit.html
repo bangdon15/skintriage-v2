@@ -6,7 +6,7 @@
   <title>Start a Skin Screening - Skin Triage</title>
   <meta name="description" content="Upload photos of a skin spot and answer a few questions to have it analyzed by a licensed healthcare professional." />
   <link rel="icon" type="image/png" href="assets/logo.png" />
-  <link rel="stylesheet" href="index.css?v=5" />
+  <link rel="stylesheet" href="index.css?v=14" />
   <style>
     .zip-gate-section {
       position: relative;
@@ -178,7 +178,31 @@
       cursor: pointer;
       line-height: 1.5;
     }
-    .check-row input[type="checkbox"],
+    .check-row input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      margin-top: 0.18rem;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid #94A3B8;
+      background: #FFFFFF;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .check-row input[type="checkbox"]:checked {
+      background-color: var(--brand-cyan-500);
+      border-color: var(--brand-cyan-500);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3.5 8.5 6.5 11.5 12.5 4.5'/%3E%3C/svg%3E");
+      background-size: 12px 12px;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+    .check-row input[type="checkbox"]:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(0, 134, 230, 0.2);
+    }
     .radio-row input[type="radio"] {
       accent-color: var(--brand-cyan-500);
       margin-top: 0.22rem;
@@ -199,13 +223,27 @@
       position: fixed;
       inset: 0;
       z-index: 120;
-      background: radial-gradient(circle at 50% 45%, rgba(0, 134, 230, 0.08) 0%, #FFFFFF 55%);
+      background: rgba(2, 30, 48, 0.58);
+      backdrop-filter: blur(4px);
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 2rem;
+      padding: 1.5rem;
       text-align: center;
+    }
+    .upload-loader-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 20px;
+      padding: 2.35rem 2rem;
+      max-width: 390px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 24px 56px rgba(2, 56, 85, 0.28);
     }
     .loader-ring-wrap {
       position: relative;
@@ -259,7 +297,8 @@
       position: fixed;
       inset: 0;
       z-index: 130;
-      background: rgba(15, 23, 42, 0.72);
+      background: rgba(2, 30, 48, 0.62);
+      backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -267,14 +306,69 @@
     }
     .checkout-modal-card {
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       max-height: 92vh;
       overflow-y: auto;
       background: #FFFFFF;
-      border-radius: 14px;
-      padding: 1.5rem 1.5rem 1.35rem;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border-light);
+      border-radius: 20px;
+      padding: 0;
+      box-shadow: 0 24px 60px rgba(2, 56, 85, 0.32);
       position: relative;
+    }
+    .checkout-modal-header {
+      background: var(--brand-cyan-50);
+      border-bottom: 1px solid var(--border-light);
+      padding: 1.15rem 1.5rem 1.1rem;
+    }
+    .checkout-modal-body {
+      padding: 1.25rem 1.5rem 1.45rem;
+    }
+    .checkout-ssl-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #0F766E;
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      border-radius: 999px;
+      padding: 0.22rem 0.6rem;
+    }
+    .checkout-summary-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.85rem 1rem;
+      background: #F8FAFC;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      margin-bottom: 1rem;
+    }
+    .card-input-wrap {
+      position: relative;
+    }
+    .card-brand-badges {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      pointer-events: none;
+    }
+    .card-brand-chip {
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      padding: 2px 5px;
+      border-radius: 4px;
+      border: 1px solid #E2E8F0;
+      background: #FFFFFF;
+      color: #334155;
+      line-height: 1.2;
     }
     .pay-method-tabs {
       display: grid;
@@ -534,6 +628,9 @@
               <p id="body-tap-hint" style="font-size:0.78rem; color:var(--text-muted); margin:0; text-align:center;">
                 Tap on the body to mark the location of the spot you photographed
               </p>
+              <button type="button" id="body-clear-btn" onclick="clearBodyMarker()" style="display:none; margin-top:0.55rem; background:none; border:none; padding:0.2rem 0.5rem; font-size:0.8rem; font-weight:600; color:var(--brand-cyan-500); text-decoration:underline; cursor:pointer; font-family:inherit;">
+                Clear selection
+              </button>
             </div>
           </div>
 
@@ -678,123 +775,194 @@
 
   <!-- 5-Step Upload Progress Screen -->
   <div class="upload-loader-screen" id="upload-progress-screen" role="status" aria-live="polite">
-    <div class="loader-ring-wrap">
-      <div class="loader-ring-outer"></div>
-      <div class="loader-ring-inner">
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+    <div class="upload-loader-card">
+      <div class="loader-ring-wrap">
+        <div class="loader-ring-outer"></div>
+        <div class="loader-ring-inner">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+        </div>
       </div>
-    </div>
-    <p id="loader-step-title" style="font-size:1.05rem; font-weight:700; color:var(--brand-navy-900); margin:0 0 0.3rem;">
-      Verifying your submission...
-    </p>
-    <p id="loader-step-count" style="font-size:0.8rem; color:var(--text-muted); margin:0;">
-      Step 1 of 5
-    </p>
-    <div class="loader-dots" id="loader-dots">
-      <span class="loader-dot active"></span>
-      <span class="loader-dot"></span>
-      <span class="loader-dot"></span>
-      <span class="loader-dot"></span>
-      <span class="loader-dot"></span>
-    </div>
-    <div style="display:inline-flex; align-items:center; gap:0.45rem; font-size:0.84rem; color:var(--text-secondary);">
-      <span style="width:18px; height:18px; border-radius:50%; background:rgba(0,134,230,0.12); color:var(--brand-cyan-500); display:inline-flex; align-items:center; justify-content:center;">
-        <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-      </span>
-      <span>Processing your submission</span>
+      <p id="loader-step-title" style="font-size:1.08rem; font-weight:700; color:var(--brand-navy-900); margin:0 0 0.3rem;">
+        Verifying your submission...
+      </p>
+      <p id="loader-step-count" style="font-size:0.82rem; color:var(--text-muted); margin:0;">
+        Step 1 of 5
+      </p>
+      <div class="loader-dots" id="loader-dots">
+        <span class="loader-dot active"></span>
+        <span class="loader-dot"></span>
+        <span class="loader-dot"></span>
+        <span class="loader-dot"></span>
+        <span class="loader-dot"></span>
+      </div>
+      <div style="display:inline-flex; align-items:center; gap:0.45rem; font-size:0.84rem; color:var(--text-secondary);">
+        <span style="width:18px; height:18px; border-radius:50%; background:rgba(0,134,230,0.12); color:var(--brand-cyan-500); display:inline-flex; align-items:center; justify-content:center;">
+          <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>Processing your submission</span>
+      </div>
     </div>
   </div>
 
   <!-- Complete Your Screening Checkout Modal -->
   <div class="checkout-modal-overlay" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
     <div class="checkout-modal-card">
-      <button type="button" onclick="closeCheckoutModal()" aria-label="Close checkout" style="position:absolute; top:12px; right:12px; width:28px; height:28px; border-radius:6px; border:1px solid var(--border-light); background:#FFFFFF; color:var(--text-muted); cursor:pointer; display:flex; align-items:center; justify-content:center;">
-        ×
-      </button>
-
-      <div style="text-align:center; padding-bottom:0.9rem; border-bottom:1px solid var(--border-light);">
-        <h2 id="checkout-title" style="font-size:1.1rem; font-weight:700; color:var(--brand-navy-900); margin:0 0 0.25rem;">
+      <div class="checkout-modal-header">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.65rem;">
+          <img src="assets/logo.png" alt="Skin Triage" style="height:28px; width:auto;" />
+          <button type="button" onclick="closeCheckoutModal()" aria-label="Close checkout" style="width:30px; height:30px; border-radius:8px; border:1px solid var(--border-light); background:#FFFFFF; color:var(--text-muted); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:1.1rem; line-height:1;">
+            ×
+          </button>
+        </div>
+        <h2 id="checkout-title" style="font-size:1.2rem; font-weight:800; color:var(--brand-navy-900); margin:0 0 0.2rem;">
           Complete Your Screening
         </h2>
-        <p style="font-size:0.78rem; color:var(--text-muted); margin:0;">
+        <p style="font-size:0.82rem; color:var(--text-secondary); margin:0;">
           <strong>$9.99</strong> for <strong>5 screening submissions</strong> — use them anytime.
         </p>
       </div>
 
-      <div style="display:flex; justify-content:space-between; align-items:center; padding:0.85rem 0; border-bottom:1px solid var(--border-light);">
-        <div>
-          <div style="font-size:0.85rem; font-weight:600; color:var(--text-primary);">Screening package</div>
-          <div style="font-size:0.74rem; color:var(--text-muted);">5 submissions · sold as a bundle only</div>
+      <div class="checkout-modal-body">
+        <div class="checkout-summary-box">
+          <div>
+            <div style="font-size:0.88rem; font-weight:700; color:var(--brand-navy-900);">Screening package</div>
+            <div style="font-size:0.75rem; color:var(--text-muted);">5 submissions · sold as a bundle only</div>
+          </div>
+          <div style="font-size:1.15rem; font-weight:800; color:var(--brand-navy-900);">$9.99</div>
         </div>
-        <div style="font-size:1rem; font-weight:800; color:var(--brand-navy-900);">$9.99</div>
+
+        <form id="checkout-form" onsubmit="handlePaymentSubmit(event)">
+          <div class="pay-method-tabs" style="margin-top:0;">
+            <button type="button" class="pay-method-tab active" onclick="selectPayMethod(this, 'Card')">
+              <svg aria-hidden="true" width="20" height="15" viewBox="0 0 20 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="20" height="15" rx="2.5" fill="#0074D4"/>
+                <rect y="3.2" width="20" height="2.6" fill="#005299"/>
+                <rect x="2.5" y="9" width="5" height="2" rx="0.8" fill="#FFFFFF" fill-opacity="0.85"/>
+              </svg>
+              <span>Card</span>
+            </button>
+            <button type="button" class="pay-method-tab" onclick="selectPayMethod(this, 'Cash App Pay')">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="18" height="18" rx="4" fill="#00D632"/>
+                <text x="9" y="13" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="11.5" font-weight="800">$</text>
+              </svg>
+              <span>Cash App Pay</span>
+            </button>
+            <button type="button" class="pay-method-tab" onclick="selectPayMethod(this, 'Amazon Pay')">
+              <svg aria-hidden="true" width="28" height="18" viewBox="0 0 28 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="0.5" y="0.5" width="27" height="17" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
+                <text x="14" y="10.8" text-anchor="middle" fill="#232F3E" font-family="Arial, sans-serif" font-size="7.6" font-weight="800" letter-spacing="-0.2">pay</text>
+                <path d="M8.5 13.2C11.8 14.9 16.4 14.9 19.6 13.1" stroke="#FF9900" stroke-width="1.35" stroke-linecap="round"/>
+                <path d="M18.6 12.6L20.1 12.9L19.4 14.3" stroke="#FF9900" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Amazon Pay</span>
+            </button>
+          </div>
+
+          <div style="font-size:0.82rem; color:#0074D4; font-weight:600; margin-bottom:0.85rem; display:inline-flex; align-items:center; gap:0.4rem;">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="#00D66F" stroke="#00D66F" stroke-width="1.5">
+              <rect x="4" y="10" width="16" height="11" rx="2.5"/>
+              <path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#00D66F" stroke-width="2.2"/>
+            </svg>
+            <span>Secure, fast checkout with Link</span>
+            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0074D4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+
+          <div id="card-fields-wrap">
+            <div class="form-group" style="margin-bottom:0.75rem;">
+              <label class="form-label" for="card-number" style="font-size:0.82rem;">Card number</label>
+              <div class="card-input-wrap">
+                <input type="text" id="card-number" class="form-input" placeholder="1234 1234 1234 1234" maxlength="19" style="padding-right:138px;" required />
+                <div class="card-brand-badges" aria-hidden="true">
+                  <!-- Mastercard -->
+                  <svg width="28" height="18" viewBox="0 0 28 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="28" height="18" rx="3" fill="#252525"/>
+                    <circle cx="11" cy="9" r="5" fill="#EB001B"/>
+                    <circle cx="17" cy="9" r="5" fill="#F79E1B" fill-opacity="0.9"/>
+                  </svg>
+                  <!-- VISA -->
+                  <svg width="28" height="18" viewBox="0 0 28 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="28" height="18" rx="3" fill="#1434CB"/>
+                    <text x="14" y="11.8" text-anchor="middle" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="7.8" font-weight="900" font-style="italic" letter-spacing="-0.4">VISA</text>
+                  </svg>
+                  <!-- AMEX -->
+                  <svg width="28" height="18" viewBox="0 0 28 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="28" height="18" rx="3" fill="#016FD0"/>
+                    <text x="14" y="8.2" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="4.3" font-weight="800" letter-spacing="0.1">AMERICAN</text>
+                    <text x="14" y="13.2" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="4.3" font-weight="800" letter-spacing="0.1">EXPRESS</text>
+                  </svg>
+                  <!-- JCB -->
+                  <svg width="28" height="18" viewBox="0 0 28 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="0.5" y="0.5" width="27" height="17" rx="2.5" fill="#FFFFFF" stroke="#E2E8F0"/>
+                    <path d="M2.2 4.5C2.2 3.1 3.3 2 4.7 2H9.2V13.5C9.2 14.9 8.1 16 6.7 16H2.2V4.5Z" fill="#0E4C96"/>
+                    <path d="M10.5 4.5C10.5 3.1 11.6 2 13 2H17.5V13.5C17.5 14.9 16.4 16 15 16H10.5V4.5Z" fill="#E0002B"/>
+                    <path d="M18.8 4.5C18.8 3.1 19.9 2 21.3 2H25.8V13.5C25.8 14.9 24.7 16 23.3 16H18.8V4.5Z" fill="#00A94F"/>
+                    <text x="5.7" y="11" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="6" font-weight="900">J</text>
+                    <text x="14" y="11" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="6" font-weight="900">C</text>
+                    <text x="22.3" y="11" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="6" font-weight="900">B</text>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div class="form-grid-2" style="gap:0.75rem; margin-bottom:0.75rem;">
+              <div>
+                <label class="form-label" for="card-exp" style="font-size:0.82rem;">Expiration date</label>
+                <input type="text" id="card-exp" class="form-input" placeholder="MM / YY" maxlength="7" required />
+              </div>
+              <div>
+                <label class="form-label" for="card-cvc" style="font-size:0.82rem;">Security code</label>
+                <div class="card-input-wrap">
+                  <input type="text" id="card-cvc" class="form-input" placeholder="CVC" maxlength="4" style="padding-right:42px;" required />
+                  <div class="card-brand-badges" aria-hidden="true">
+                    <svg width="24" height="16" viewBox="0 0 24 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <rect x="0.75" y="0.75" width="22.5" height="14.5" rx="2.25" stroke="#94A3B8" stroke-width="1.3"/>
+                      <rect x="1" y="3.5" width="22" height="2.8" fill="#CBD5E1"/>
+                      <text x="15.5" y="12.5" text-anchor="middle" fill="#64748B" font-family="monospace" font-size="5.5" font-weight="700">123</text>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0.9rem;">
+              <label class="form-label" for="card-country" style="font-size:0.82rem;">Country</label>
+              <select id="card-country" class="form-input">
+                <option value="US" selected>United States</option>
+                <option value="PH">Philippines</option>
+                <option value="CA">Canada</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="border:1px solid var(--border-light); border-radius:10px; padding:0.9rem; margin-bottom:1rem; background:#FAFCFE;">
+            <span style="display:inline-block; font-size:0.68rem; font-weight:600; color:var(--text-muted); border:1px solid var(--border-light); border-radius:4px; padding:1px 6px; margin-bottom:0.35rem; background:#FFFFFF;">Optional</span>
+            <p style="font-size:0.84rem; font-weight:600; color:var(--text-primary); margin:0 0 0.65rem;">Save my information for faster checkout</p>
+            <div class="form-group" style="margin-bottom:0.6rem;">
+              <label class="form-label" for="link-email" style="font-size:0.78rem;">Email</label>
+              <input type="email" id="link-email" class="form-input" placeholder="you@example.com" />
+            </div>
+            <div class="form-group" style="margin-bottom:0.6rem;">
+              <label class="form-label" for="link-phone" style="font-size:0.78rem;">Mobile number</label>
+              <input type="tel" id="link-phone" class="form-input" placeholder="(555) 123-4567" />
+            </div>
+            <div class="form-group" style="margin-bottom:0.55rem;">
+              <label class="form-label" for="link-name" style="font-size:0.78rem;">Full name</label>
+              <input type="text" id="link-name" class="form-input" placeholder="First and last name" />
+            </div>
+            <p style="font-size:0.7rem; color:var(--text-muted); line-height:1.45; margin:0;">
+              <strong style="color:#475569;">link</strong> · By providing phone number and email, you agree to create an account subject to Link's <a href="/terms" style="color:var(--text-secondary); text-decoration:underline;">Terms</a> and <a href="/privacy" style="color:var(--text-secondary); text-decoration:underline;">Privacy Policy</a>.
+            </p>
+          </div>
+
+          <button type="submit" id="pay-now-btn" class="btn-primary" style="width:100%; justify-content:center; padding:0.9rem; font-size:0.98rem;">
+            Pay $9.99
+          </button>
+
+          <div style="display:flex; align-items:center; justify-content:center; gap:0.4rem; font-size:0.75rem; color:var(--text-muted); margin-top:0.75rem;">
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Secure payment processed by Stripe</span>
+          </div>
+        </form>
       </div>
-
-      <form id="checkout-form" onsubmit="handlePaymentSubmit(event)">
-        <div class="pay-method-tabs">
-          <button type="button" class="pay-method-tab active" onclick="selectPayMethod(this, 'Card')">
-            <span>💳</span><span>Card</span>
-          </button>
-          <button type="button" class="pay-method-tab" onclick="selectPayMethod(this, 'Cash App Pay')">
-            <span style="color:#16A34A; font-weight:800;">$</span><span>Cash App Pay</span>
-          </button>
-          <button type="button" class="pay-method-tab" onclick="selectPayMethod(this, 'Amazon Pay')">
-            <span style="font-weight:800; color:#D97706;">pay</span><span>Amazon Pay</span>
-          </button>
-        </div>
-
-        <div style="font-size:0.8rem; color:#0086E6; font-weight:600; margin-bottom:0.75rem; display:flex; align-items:center; gap:0.35rem;">
-          <span>🔒</span><span>Secure, fast checkout with Link</span>
-        </div>
-
-        <div id="card-fields-wrap">
-          <div class="form-group" style="margin-bottom:0.75rem;">
-            <label class="form-label" for="card-number" style="font-size:0.8rem;">Card number</label>
-            <input type="text" id="card-number" class="form-input" placeholder="1234 1234 1234 1234" maxlength="19" required />
-          </div>
-          <div class="form-grid-2" style="gap:0.65rem; margin-bottom:0.75rem;">
-            <div>
-              <label class="form-label" for="card-exp" style="font-size:0.8rem;">Expiration date</label>
-              <input type="text" id="card-exp" class="form-input" placeholder="MM / YY" maxlength="7" required />
-            </div>
-            <div>
-              <label class="form-label" for="card-cvc" style="font-size:0.8rem;">Security code</label>
-              <input type="text" id="card-cvc" class="form-input" placeholder="CVC" maxlength="4" required />
-            </div>
-          </div>
-          <div class="form-group" style="margin-bottom:0.85rem;">
-            <label class="form-label" for="card-country" style="font-size:0.8rem;">Country</label>
-            <select id="card-country" class="form-input">
-              <option value="US" selected>United States</option>
-              <option value="PH">Philippines</option>
-              <option value="CA">Canada</option>
-            </select>
-          </div>
-        </div>
-
-        <div style="border:1px solid var(--border-light); border-radius:10px; padding:0.85rem; margin-bottom:1rem; background:#FAFCFE;">
-          <span style="display:inline-block; font-size:0.68rem; font-weight:600; color:var(--text-muted); border:1px solid var(--border-light); border-radius:4px; padding:1px 6px; margin-bottom:0.35rem;">Optional</span>
-          <p style="font-size:0.82rem; font-weight:600; color:var(--text-primary); margin:0 0 0.6rem;">Save my information for faster checkout</p>
-          <div class="form-group" style="margin-bottom:0.55rem;">
-            <label class="form-label" for="link-email" style="font-size:0.78rem;">Email</label>
-            <input type="email" id="link-email" class="form-input" placeholder="you@example.com" />
-          </div>
-          <div class="form-group" style="margin-bottom:0.55rem;">
-            <label class="form-label" for="link-phone" style="font-size:0.78rem;">Mobile number</label>
-            <input type="tel" id="link-phone" class="form-input" placeholder="(555) 123-4567" />
-          </div>
-          <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label" for="link-name" style="font-size:0.78rem;">Full name</label>
-            <input type="text" id="link-name" class="form-input" placeholder="First and last name" />
-          </div>
-        </div>
-
-        <button type="submit" id="pay-now-btn" class="btn-primary" style="width:100%; justify-content:center; padding:0.85rem; font-size:0.95rem;">
-          Pay $9.99
-        </button>
-        <p style="text-align:center; font-size:0.74rem; color:var(--text-muted); margin:0.65rem 0 0;">
-          🔒 Secure payment processed by Stripe
-        </p>
-      </form>
     </div>
   </div>
 
@@ -1019,6 +1187,19 @@
       pin.style.display = 'block';
       document.getElementById('lesion_location').value = `${currentBodyView}:${xPct}%,${yPct}%`;
       document.getElementById('body-tap-hint').textContent = `Location marked on ${currentBodyView} view (${xPct}%, ${yPct}%). Tap anywhere to adjust.`;
+      const clearBtn = document.getElementById('body-clear-btn');
+      if (clearBtn) clearBtn.style.display = 'inline-block';
+    }
+
+    function clearBodyMarker() {
+      const pin = document.getElementById('body-pin-marker');
+      if (pin) pin.style.display = 'none';
+      const locInput = document.getElementById('lesion_location');
+      if (locInput) locInput.value = '';
+      const hint = document.getElementById('body-tap-hint');
+      if (hint) hint.textContent = 'Tap on the body to mark the location of the spot you photographed';
+      const clearBtn = document.getElementById('body-clear-btn');
+      if (clearBtn) clearBtn.style.display = 'none';
     }
 
     function toggleNoHistory(cb) {
