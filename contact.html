@@ -6,7 +6,7 @@
   <title>Contact Us - Skin Triage</title>
   <meta name="description" content="Get in touch with the Skin Triage team for patient support, provider partnerships, or employer programs." />
   <link rel="icon" type="image/png" href="assets/logo.png" />
-  <link rel="stylesheet" href="index.css?v=13" />
+  <link rel="stylesheet" href="index.css?v=16" />
   <script>
     function googleTranslateElementInit() {
       if (window.google && window.google.translate) {
@@ -29,12 +29,12 @@
       margin: 2.25rem auto 2.5rem;
       background: #FFFBEB;
       border: 1px solid #FDE68A;
-      border-radius: 18px 0 18px 18px;
+      border-radius: 14px;
       padding: 1.15rem 1.4rem;
       display: flex;
       gap: 0.85rem;
       align-items: flex-start;
-      box-shadow: -5px 5px 0 rgba(217, 119, 6, 0.08);
+      box-shadow: 0 2px 10px rgba(217, 119, 6, 0.06);
     }
     .contact-cards-grid {
       display: grid;
@@ -45,21 +45,23 @@
     .contact-info-card {
       background: #FFFFFF;
       border: 1px solid var(--border-light);
-      border-radius: 20px 0 20px 20px;
+      border-radius: 16px;
       padding: 1.75rem;
-      box-shadow: -6px 6px 0 rgba(2, 56, 85, 0.06);
-      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+      box-shadow: 0 2px 12px rgba(2, 56, 85, 0.04);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
     }
     .contact-info-card:hover {
-      box-shadow: -6px 6px 0 rgba(0, 134, 230, 0.14);
-      border-color: var(--brand-cyan-500);
+      box-shadow: 0 10px 26px rgba(2, 56, 85, 0.08);
+      border-color: #BAE6FD;
+      transform: translateY(-2px);
     }
     .contact-icon-circle {
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      background: rgba(0, 134, 230, 0.1);
-      color: var(--brand-cyan-500);
+      background: #F0F7FF;
+      border: 1px solid #DCEBFA;
+      color: #0077CC;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -70,9 +72,9 @@
       margin: 0 auto 4rem;
       background: #FFFFFF;
       border: 1px solid var(--border-light);
-      border-radius: 24px 0 24px 24px;
+      border-radius: 20px;
       padding: 2.5rem 2.35rem;
-      box-shadow: -8px 8px 0 rgba(2, 56, 85, 0.08);
+      box-shadow: 0 8px 30px rgba(2, 56, 85, 0.06);
     }
     .contact-form-row {
       display: grid;
@@ -82,27 +84,27 @@
     .contact-privacy-box {
       max-width: 896px;
       margin: 0 auto 4rem;
-      background: var(--brand-cyan-50);
-      border: 1px solid var(--border-light);
-      border-radius: 20px 0 20px 20px;
+      background: #F4F8FB;
+      border: 1px solid #DCEBFA;
+      border-radius: 16px;
       padding: 2.35rem 2rem;
       text-align: center;
-      box-shadow: -6px 6px 0 rgba(2, 56, 85, 0.06);
+      box-shadow: 0 2px 12px rgba(2, 56, 85, 0.04);
     }
     .contact-final-cta {
       padding: 4.5rem 1.5rem;
-      background: var(--brand-cyan-50);
+      background: #F4F8FB;
       border-top: 1px solid var(--border-light);
     }
     .contact-final-card {
       max-width: 760px;
       margin: 0 auto;
-      background: var(--brand-cyan-500);
-      border-radius: 24px 0 24px 24px;
+      background: linear-gradient(135deg, #023855 0%, #054E73 100%);
+      border-radius: 20px;
       padding: 3.25rem 2.25rem;
       text-align: center;
       color: #FFFFFF;
-      box-shadow: -10px 10px 0 rgba(2, 56, 85, 0.18);
+      box-shadow: 0 18px 40px rgba(2, 56, 85, 0.16);
     }
     .contact-final-card h2 {
       color: #FFFFFF !important;

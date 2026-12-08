@@ -6,7 +6,7 @@
   <title>For Dermatologists - Skin Triage</title>
   <meta name="description" content="Join Skin Triage to review skin spot submissions from patients in your area and grow your practice." />
   <link rel="icon" type="image/png" href="assets/logo.png" />
-  <link rel="stylesheet" href="index.css?v=13" />
+  <link rel="stylesheet" href="index.css?v=16" />
   <script>
     function googleTranslateElementInit() {
       if (window.google && window.google.translate) {
@@ -40,22 +40,24 @@
     .derm-benefit-card {
       background: #FFFFFF;
       border: 1px solid var(--border-light);
-      border-radius: 20px 0 20px 20px;
+      border-radius: 16px;
       padding: 2.25rem 1.75rem;
       text-align: center;
-      box-shadow: -6px 6px 0 rgba(2, 56, 85, 0.06);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 2px 12px rgba(2, 56, 85, 0.04);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
     }
     .derm-benefit-card:hover {
-      border-color: var(--brand-cyan-500);
-      box-shadow: -6px 6px 0 rgba(0, 134, 230, 0.14);
+      border-color: #BAE6FD;
+      box-shadow: 0 10px 26px rgba(2, 56, 85, 0.08);
+      transform: translateY(-2px);
     }
     .derm-icon-circle {
       width: 56px;
       height: 56px;
       border-radius: 50%;
-      background: rgba(0, 134, 230, 0.1);
-      color: var(--brand-cyan-500);
+      background: #F0F7FF;
+      border: 1px solid #DCEBFA;
+      color: #0077CC;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -72,16 +74,16 @@
       display: flex;
       gap: 1.15rem;
       align-items: flex-start;
-      background: var(--brand-cyan-50);
-      border: 1px solid var(--border-light);
-      border-radius: 18px 0 18px 18px;
+      background: #F4F8FB;
+      border: 1px solid #DCEBFA;
+      border-radius: 16px;
       padding: 1.45rem 1.65rem;
-      box-shadow: -5px 5px 0 rgba(2, 56, 85, 0.05);
+      box-shadow: 0 2px 10px rgba(2, 56, 85, 0.04);
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
     .derm-step-row:hover {
-      border-color: var(--brand-cyan-500);
-      box-shadow: -5px 5px 0 rgba(0, 134, 230, 0.12);
+      border-color: #BAE6FD;
+      box-shadow: 0 8px 22px rgba(2, 56, 85, 0.07);
     }
     .derm-step-icon {
       width: 46px;
