@@ -1,12 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Start a Skin Screening - Skin Triage</title>
-  <meta name="description" content="Upload photos of a skin spot and answer a few questions to have it analyzed by a licensed healthcare professional." />
+  <meta name="description"
+    content="Upload photos of a skin spot and answer a few questions to have it analyzed by a licensed healthcare professional." />
   <link rel="icon" type="image/png" href="assets/logo.png" />
   <link rel="stylesheet" href="index.css?v=16" />
+  <script src="https://js.stripe.com/v3/" async></script>
   <style>
     .zip-gate-section {
       position: relative;
@@ -17,6 +20,7 @@
       padding: 2.5rem 1.25rem;
       background: var(--bg-clinical-tint);
     }
+
     .zip-gate-card {
       width: 100%;
       max-width: 460px;
@@ -26,10 +30,12 @@
       padding: 2.5rem 2.25rem;
       box-shadow: 0 12px 36px rgba(2, 56, 85, 0.08);
     }
+
     .zip-input-wrap {
       position: relative;
       margin-bottom: 1rem;
     }
+
     .zip-input-icon {
       position: absolute;
       left: 0.95rem;
@@ -38,6 +44,7 @@
       color: var(--text-muted);
       pointer-events: none;
     }
+
     .zip-input-field {
       width: 100%;
       box-sizing: border-box;
@@ -51,11 +58,13 @@
       background: #FFFFFF;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
+
     .zip-input-field:focus {
       outline: none;
       border-color: var(--brand-cyan-500);
       box-shadow: 0 0 0 3px rgba(0, 134, 230, 0.15);
     }
+
     .zip-status-banner {
       display: none;
       margin-top: 1rem;
@@ -64,21 +73,25 @@
       font-size: 0.875rem;
       line-height: 1.45;
     }
+
     .zip-status-banner.available {
       display: block;
       background: #F0F9FF;
       border: 1px solid #BAE6FD;
       color: #0369A1;
     }
+
     .submit-page-wrap {
       min-height: 100vh;
       background: linear-gradient(180deg, var(--bg-clinical-tint) 0%, #FFFFFF 100%);
       padding: 2.5rem 1rem 4.5rem;
     }
+
     .submit-narrow {
       max-width: 768px;
       margin: 0 auto;
     }
+
     .screening-card {
       background: #FFFFFF;
       border: 1px solid var(--border-light);
@@ -86,11 +99,13 @@
       padding: 2.4rem;
       box-shadow: 0 10px 34px rgba(2, 56, 85, 0.06);
     }
+
     .form-grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 1rem;
     }
+
     .section-divider-title {
       font-size: 1.125rem;
       font-weight: 700;
@@ -99,6 +114,7 @@
       padding-bottom: 0.5rem;
       margin: 1.75rem 0 1rem;
     }
+
     .upload-dropzone {
       border: 2px dashed var(--border-light);
       border-radius: 12px;
@@ -108,26 +124,31 @@
       transition: border-color 0.18s ease, background 0.18s ease;
       background: #FAFCFE;
     }
+
     .upload-dropzone:hover {
       border-color: var(--brand-cyan-500);
       background: #F0F9FF;
     }
+
     .upload-preview-box {
       border: 2px dashed var(--border-light);
       border-radius: 12px;
       padding: 1rem;
       background: #FFFFFF;
     }
+
     .upload-preview-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 0.75rem;
     }
+
     .upload-preview-grid.single {
       grid-template-columns: 1fr;
       max-width: 200px;
       margin: 0 auto;
     }
+
     .upload-preview-item {
       position: relative;
       border-radius: 10px;
@@ -135,11 +156,13 @@
       border: 1px solid var(--border-light);
       aspect-ratio: 1 / 1;
     }
+
     .upload-preview-item img {
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
+
     .upload-remove-btn {
       position: absolute;
       top: 6px;
@@ -158,6 +181,7 @@
       cursor: pointer;
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
     }
+
     .primary-photo-tag {
       position: absolute;
       bottom: 6px;
@@ -169,6 +193,7 @@
       padding: 2px 6px;
       border-radius: 4px;
     }
+
     .check-row {
       display: flex;
       align-items: flex-start;
@@ -178,6 +203,7 @@
       cursor: pointer;
       line-height: 1.5;
     }
+
     .check-row input[type="checkbox"] {
       appearance: none;
       -webkit-appearance: none;
@@ -191,6 +217,7 @@
       cursor: pointer;
       transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
+
     .check-row input[type="checkbox"]:checked {
       background-color: var(--brand-cyan-500);
       border-color: var(--brand-cyan-500);
@@ -199,10 +226,12 @@
       background-position: center;
       background-repeat: no-repeat;
     }
+
     .check-row input[type="checkbox"]:focus-visible {
       outline: none;
       box-shadow: 0 0 0 3px rgba(0, 134, 230, 0.2);
     }
+
     .radio-row input[type="radio"] {
       accent-color: var(--brand-cyan-500);
       margin-top: 0.22rem;
@@ -210,15 +239,20 @@
       height: 16px;
       flex-shrink: 0;
     }
+
     .consent-box {
       background: var(--bg-clinical-tint);
       border: 1px solid var(--border-light);
       border-radius: 10px;
       padding: 0.9rem 1rem;
     }
+
     @keyframes spinArc {
-      to { transform: rotate(360deg); }
+      to {
+        transform: rotate(360deg);
+      }
     }
+
     .upload-loader-screen {
       position: fixed;
       inset: 0;
@@ -232,6 +266,7 @@
       padding: 1.5rem;
       text-align: center;
     }
+
     .upload-loader-card {
       background: #FFFFFF;
       border: 1px solid var(--border-light);
@@ -245,6 +280,7 @@
       text-align: center;
       box-shadow: 0 24px 56px rgba(2, 56, 85, 0.28);
     }
+
     .loader-ring-wrap {
       position: relative;
       width: 68px;
@@ -254,6 +290,7 @@
       align-items: center;
       justify-content: center;
     }
+
     .loader-ring-outer {
       position: absolute;
       inset: 0;
@@ -262,6 +299,7 @@
       border-top-color: var(--brand-cyan-500);
       animation: spinArc 0.9s linear infinite;
     }
+
     .loader-ring-inner {
       width: 44px;
       height: 44px;
@@ -272,12 +310,14 @@
       justify-content: center;
       color: var(--brand-cyan-500);
     }
+
     .loader-dots {
       display: flex;
       align-items: center;
       gap: 0.4rem;
       margin: 0.9rem 0 1.35rem;
     }
+
     .loader-dot {
       width: 6px;
       height: 6px;
@@ -285,14 +325,17 @@
       background: #CBD5E1;
       transition: all 0.25s ease;
     }
+
     .loader-dot.done {
       width: 18px;
       background: var(--brand-cyan-500);
     }
+
     .loader-dot.active {
       width: 24px;
       background: var(--brand-cyan-500);
     }
+
     .checkout-modal-overlay {
       position: fixed;
       inset: 0;
@@ -304,6 +347,7 @@
       justify-content: center;
       padding: 1.25rem;
     }
+
     .checkout-modal-card {
       width: 100%;
       max-width: 460px;
@@ -316,6 +360,7 @@
       box-shadow: 0 24px 60px rgba(2, 56, 85, 0.32);
       position: relative;
     }
+
     .checkout-modal-header {
       background: #FFFFFF;
       border-bottom: 1px solid var(--border-light);
@@ -323,9 +368,11 @@
       text-align: center;
       position: relative;
     }
+
     .checkout-modal-body {
       padding: 0 1.5rem 1.45rem;
     }
+
     .checkout-summary-box {
       display: flex;
       justify-content: space-between;
@@ -337,9 +384,11 @@
       border-radius: 0;
       margin-bottom: 1rem;
     }
+
     .card-input-wrap {
       position: relative;
     }
+
     .card-brand-badges {
       position: absolute;
       right: 10px;
@@ -350,6 +399,7 @@
       gap: 4px;
       pointer-events: none;
     }
+
     .card-brand-chip {
       font-size: 0.62rem;
       font-weight: 800;
@@ -361,12 +411,14 @@
       color: #334155;
       line-height: 1.2;
     }
+
     .pay-method-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 0.5rem;
       margin: 1rem 0 0.9rem;
     }
+
     .pay-method-tab {
       border: 1px solid var(--border-light);
       border-radius: 8px;
@@ -381,28 +433,34 @@
       flex-direction: column;
       gap: 0.25rem;
     }
+
     .pay-method-tab.active {
       border: 2px solid var(--brand-cyan-500);
       color: var(--brand-cyan-500);
     }
+
     @media (max-width: 680px) {
+
       .form-grid-2,
       .upload-preview-grid {
         grid-template-columns: 1fr;
       }
+
       .screening-card {
         padding: 1.5rem;
       }
     }
   </style>
 </head>
+
 <body>
   <!-- =========================================================================
        STEP 0: ZIP CODE AVAILABILITY GATE (ONLY 32159 ALLOWED)
        ========================================================================= -->
   <section class="zip-gate-section" id="zip-gate-section" aria-labelledby="zip-gate-title">
     <div class="zip-gate-card">
-      <h1 id="zip-gate-title" style="font-size:1.75rem; font-weight:800; color:var(--brand-navy-900); margin:0 0 0.4rem 0; letter-spacing:-0.02em;">
+      <h1 id="zip-gate-title"
+        style="font-size:1.75rem; font-weight:800; color:var(--brand-navy-900); margin:0 0 0.4rem 0; letter-spacing:-0.02em;">
         Skin Concerns Screening
       </h1>
       <p style="font-size:0.95rem; color:var(--text-secondary); margin:0 0 1.45rem 0;">
@@ -410,52 +468,64 @@
       </p>
 
       <form id="zip-check-form" novalidate onsubmit="handleZipCheck(event)">
-        <label class="form-label" for="zip-code-input" style="display:block; margin-bottom:0.45rem; font-weight:600; color:var(--brand-navy-900);">ZIP code</label>
+        <label class="form-label" for="zip-code-input"
+          style="display:block; margin-bottom:0.45rem; font-weight:600; color:var(--brand-navy-900);">ZIP code</label>
         <div class="zip-input-wrap">
-          <svg class="zip-input-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+          <svg class="zip-input-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+            <circle cx="12" cy="10" r="3" />
           </svg>
-          <input
-            type="text"
-            id="zip-code-input"
-            class="zip-input-field"
-            inputmode="numeric"
-            maxlength="10"
-            placeholder="e.g. 32159"
-            autocomplete="postal-code"
-          />
+          <input type="text" id="zip-code-input" class="zip-input-field" inputmode="numeric" maxlength="10"
+            placeholder="e.g. 32159" autocomplete="postal-code" />
         </div>
 
-        <button type="submit" class="btn-primary" id="zip-check-btn" disabled style="width:100%; justify-content:center; padding:0.85rem 1.25rem; font-size:0.95rem; opacity:0.5; cursor:not-allowed;">
+        <button type="submit" class="btn-primary" id="zip-check-btn" disabled
+          style="width:100%; justify-content:center; padding:0.85rem 1.25rem; font-size:0.95rem; opacity:0.5; cursor:not-allowed;">
           <span>Check availability</span>
-          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.2">
+            <path d="M5 12h14" />
+            <path d="M12 5l7 7-7 7" />
+          </svg>
         </button>
       </form>
 
-      <p id="zip-not-found-msg" role="alert" style="display:none; margin:0.9rem 0 0; font-size:0.86rem; color:#DC2626; font-weight:500;">
+      <p id="zip-not-found-msg" role="alert"
+        style="display:none; margin:0.9rem 0 0; font-size:0.86rem; color:#DC2626; font-weight:500;">
         That US ZIP code could not be found.
       </p>
 
       <div id="zip-status-banner" class="zip-status-banner" role="status" aria-live="polite"></div>
 
-      <div id="zip-waitlist-box" style="display:none; margin-top:1.4rem; padding-top:1.25rem; border-top:1px solid var(--border-light);">
-        <h2 style="font-size:1.1rem; font-weight:700; color:var(--brand-navy-900); margin:0 0 0.4rem;">Screenings aren't available in this area yet</h2>
+      <div id="zip-waitlist-box"
+        style="display:none; margin-top:1.4rem; padding-top:1.25rem; border-top:1px solid var(--border-light);">
+        <h2 style="font-size:1.1rem; font-weight:700; color:var(--brand-navy-900); margin:0 0 0.4rem;">Screenings aren't
+          available in this area yet</h2>
         <p style="font-size:0.85rem; color:var(--text-secondary); margin:0 0 1.1rem; line-height:1.5;">
           Leave your email for an update when coverage becomes available. No screening request has been created.
         </p>
         <form id="zip-waitlist-form" onsubmit="handleWaitlistSubmit(event)">
-          <label class="form-label" for="waitlist-email-input" style="display:block; margin-bottom:0.4rem; font-weight:600; color:var(--brand-navy-900);">Email</label>
-          <input type="email" id="waitlist-email-input" class="form-input" placeholder="your@email.com" required style="margin-bottom:0.85rem;" />
+          <label class="form-label" for="waitlist-email-input"
+            style="display:block; margin-bottom:0.4rem; font-weight:600; color:var(--brand-navy-900);">Email</label>
+          <input type="email" id="waitlist-email-input" class="form-input" placeholder="your@email.com" required
+            style="margin-bottom:0.85rem;" />
 
-          <label style="display:flex; align-items:flex-start; gap:0.55rem; font-size:0.82rem; color:var(--text-secondary); margin-bottom:1rem; cursor:pointer; line-height:1.4;">
-            <input type="checkbox" id="waitlist-consent-check" style="margin-top:0.2rem; accent-color:var(--brand-cyan-500);" />
-            <span>I agree to receive an email when Skin Triage becomes available in my area. <a href="/privacy" style="color:var(--brand-cyan-500); font-weight:600; text-decoration:underline;">Privacy Policy</a></span>
+          <label
+            style="display:flex; align-items:flex-start; gap:0.55rem; font-size:0.82rem; color:var(--text-secondary); margin-bottom:1rem; cursor:pointer; line-height:1.4;">
+            <input type="checkbox" id="waitlist-consent-check"
+              style="margin-top:0.2rem; accent-color:var(--brand-cyan-500);" />
+            <span>I agree to receive an email when Skin Triage becomes available in my area. <a href="/privacy"
+                style="color:var(--brand-cyan-500); font-weight:600; text-decoration:underline;">Privacy
+                Policy</a></span>
           </label>
 
-          <button type="submit" id="waitlist-notify-btn" class="btn-primary" disabled style="padding:0.7rem 1.3rem; font-size:0.88rem; opacity:0.5; cursor:not-allowed;">
+          <button type="submit" id="waitlist-notify-btn" class="btn-primary" disabled
+            style="padding:0.7rem 1.3rem; font-size:0.88rem; opacity:0.5; cursor:not-allowed;">
             Notify me
           </button>
-          <p id="waitlist-success-msg" style="display:none; margin:0.85rem 0 0; font-size:0.84rem; color:#0F766E; font-weight:600;"></p>
+          <p id="waitlist-success-msg"
+            style="display:none; margin:0.85rem 0 0; font-size:0.84rem; color:#0F766E; font-weight:600;"></p>
         </form>
       </div>
     </div>
@@ -466,7 +536,8 @@
        ========================================================================= -->
   <main class="submit-page-wrap" id="screening-workflow-wrapper" style="display:none;">
     <div class="submit-narrow">
-      <a href="/" class="btn-ghost" style="display:inline-flex; align-items:center; gap:0.35rem; margin-bottom:1rem; padding:0.35rem 0.6rem; font-size:0.875rem;">
+      <a href="/" class="btn-ghost"
+        style="display:inline-flex; align-items:center; gap:0.35rem; margin-bottom:1rem; padding:0.35rem 0.6rem; font-size:0.875rem;">
         ← Back
       </a>
 
@@ -489,11 +560,13 @@
           </p>
         </div>
 
-        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem; padding-bottom:1rem; margin-bottom:1.5rem; border-bottom:1px solid var(--border-light);">
+        <div
+          style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem; padding-bottom:1rem; margin-bottom:1.5rem; border-bottom:1px solid var(--border-light);">
           <span style="font-size:0.9rem; color:var(--text-primary); font-weight:600;">
             ZIP code: <strong id="verified-zip-label">32159</strong>
           </span>
-          <button type="button" class="btn-secondary" onclick="resetZipGate()" style="padding:0.45rem 0.9rem; font-size:0.84rem;">
+          <button type="button" class="btn-secondary" onclick="resetZipGate()"
+            style="padding:0.45rem 0.9rem; font-size:0.84rem;">
             Change ZIP code
           </button>
         </div>
@@ -502,24 +575,33 @@
           <!-- Skin Area Images -->
           <div class="form-group">
             <label class="form-label" for="image-input">
-              Skin Area Images * <span style="font-weight:400; font-size:0.8rem; color:var(--text-muted);">(2–3 photos from different angles recommended)</span>
+              Skin Area Images * <span style="font-weight:400; font-size:0.8rem; color:var(--text-muted);">(2–3 photos
+                from different angles recommended)</span>
             </label>
-            <input id="image-input" type="file" accept="image/*" multiple style="display:none;" onchange="handleImageFiles(this.files)" />
+            <input id="image-input" type="file" accept="image/*" multiple style="display:none;"
+              onchange="handleImageFiles(this.files)" />
             <div class="upload-dropzone" id="upload-dropzone" onclick="document.getElementById('image-input').click()">
-              <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.6" style="margin:0 auto 0.6rem;">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+              <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)"
+                stroke-width="1.6" style="margin:0 auto 0.6rem;">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
               </svg>
               <p style="font-size:0.9rem; color:var(--text-secondary); margin:0;">Click to upload or drag and drop</p>
-              <p style="font-size:0.78rem; color:var(--text-muted); margin:0.25rem 0 0;">2–3 photos from different angles · PNG, JPG up to 10MB each</p>
+              <p style="font-size:0.78rem; color:var(--text-muted); margin:0.25rem 0 0;">2–3 photos from different
+                angles · PNG, JPG up to 10MB each</p>
             </div>
             <div class="upload-preview-box" id="upload-preview-box" style="display:none;">
               <div class="upload-preview-grid" id="upload-preview-grid"></div>
               <div id="add-more-wrap" style="margin-top:0.85rem; display:none;">
-                <button type="button" id="add-more-images-btn" class="btn-secondary" onclick="document.getElementById('image-input').click()" style="width:100%; justify-content:center; padding:0.55rem 1rem; font-size:0.85rem;">
+                <button type="button" id="add-more-images-btn" class="btn-secondary"
+                  onclick="document.getElementById('image-input').click()"
+                  style="width:100%; justify-content:center; padding:0.55rem 1rem; font-size:0.85rem;">
                   Add More Images (0/3)
                 </button>
               </div>
-              <p id="upload-count-note" style="font-size:0.78rem; color:var(--text-muted); text-align:center; margin:0.75rem 0 0;"></p>
+              <p id="upload-count-note"
+                style="font-size:0.78rem; color:var(--text-muted); text-align:center; margin:0.75rem 0 0;"></p>
             </div>
           </div>
 
@@ -604,22 +686,33 @@
           <div class="form-group" style="margin-top:0.5rem;">
             <label class="form-label" style="display:block; margin-bottom:0.5rem;">Location of Skin Lesion *</label>
             <input type="hidden" id="lesion_location" value="" />
-            <div style="display:flex; flex-direction:column; align-items:center; background:#FAFCFE; border:1px solid var(--border-light); border-radius:12px; padding:1.25rem;">
+            <div
+              style="display:flex; flex-direction:column; align-items:center; background:#FAFCFE; border:1px solid var(--border-light); border-radius:12px; padding:1.25rem;">
               <div style="display:inline-flex; gap:0.5rem; margin-bottom:0.9rem;">
-                <button type="button" id="body-btn-front" class="btn-primary" style="padding:0.4rem 1.15rem; font-size:0.85rem; border-radius:999px;" onclick="setBodyView('front')">Front</button>
-                <button type="button" id="body-btn-back" class="btn-secondary" style="padding:0.4rem 1.15rem; font-size:0.85rem; border-radius:999px;" onclick="setBodyView('back')">Back</button>
+                <button type="button" id="body-btn-front" class="btn-primary"
+                  style="padding:0.4rem 1.15rem; font-size:0.85rem; border-radius:999px;"
+                  onclick="setBodyView('front')">Front</button>
+                <button type="button" id="body-btn-back" class="btn-secondary"
+                  style="padding:0.4rem 1.15rem; font-size:0.85rem; border-radius:999px;"
+                  onclick="setBodyView('back')">Back</button>
               </div>
 
-              <div id="body-map-canvas" onclick="placeBodyMarker(event)" style="position:relative; width:220px; cursor:crosshair; user-select:none;">
-                <img id="body-map-img" src="assets/body_front.png" alt="Interactive body map" style="width:100%; height:auto; display:block;" />
-                <div id="body-pin-marker" style="display:none; position:absolute; width:16px; height:16px; border-radius:50%; background:#EF4444; border:2.5px solid #FFFFFF; box-shadow:0 0 0 3px rgba(239, 68, 68, 0.35); transform:translate(-50%, -50%); pointer-events:none;"></div>
+              <div id="body-map-canvas" onclick="placeBodyMarker(event)"
+                style="position:relative; width:220px; cursor:crosshair; user-select:none;">
+                <img id="body-map-img" src="assets/body_front.png" alt="Interactive body map"
+                  style="width:100%; height:auto; display:block;" />
+                <div id="body-pin-marker"
+                  style="display:none; position:absolute; width:16px; height:16px; border-radius:50%; background:#EF4444; border:2.5px solid #FFFFFF; box-shadow:0 0 0 3px rgba(239, 68, 68, 0.35); transform:translate(-50%, -50%); pointer-events:none;">
+                </div>
               </div>
 
-              <p id="body-view-label" style="font-size:0.78rem; color:var(--text-muted); margin:0.65rem 0 0.2rem; font-weight:600;">Front</p>
+              <p id="body-view-label"
+                style="font-size:0.78rem; color:var(--text-muted); margin:0.65rem 0 0.2rem; font-weight:600;">Front</p>
               <p id="body-tap-hint" style="font-size:0.78rem; color:var(--text-muted); margin:0; text-align:center;">
                 Tap on the body to mark the location of the spot you photographed
               </p>
-              <button type="button" id="body-clear-btn" onclick="clearBodyMarker()" style="display:none; margin-top:0.55rem; background:none; border:none; padding:0.2rem 0.5rem; font-size:0.8rem; font-weight:600; color:var(--brand-cyan-500); text-decoration:underline; cursor:pointer; font-family:inherit;">
+              <button type="button" id="body-clear-btn" onclick="clearBodyMarker()"
+                style="display:none; margin-top:0.55rem; background:none; border:none; padding:0.2rem 0.5rem; font-size:0.8rem; font-weight:600; color:var(--brand-cyan-500); text-decoration:underline; cursor:pointer; font-family:inherit;">
                 Clear selection
               </button>
             </div>
@@ -678,7 +771,8 @@
             </label>
             <label class="check-row">
               <input type="checkbox" class="history-opt" id="family_history_other" onchange="clearNoHistory()" />
-              <span>Immediate family member has had <strong>other skin concerns</strong> (basal cell, squamous cell)</span>
+              <span>Immediate family member has had <strong>other skin concerns</strong> (basal cell, squamous
+                cell)</span>
             </label>
             <label class="check-row">
               <input type="checkbox" class="history-opt" id="personal_history" onchange="clearNoHistory()" />
@@ -707,9 +801,11 @@
           <div class="form-group" style="margin-top:0.5rem;">
             <label class="form-label">Gender preference for your appointment *</label>
             <div class="radio-row" style="display:flex; flex-wrap:wrap; gap:1.25rem; margin-top:0.4rem;">
-              <label class="check-row"><input type="radio" name="gender_pref" value="female" /><span>Female</span></label>
+              <label class="check-row"><input type="radio" name="gender_pref"
+                  value="female" /><span>Female</span></label>
               <label class="check-row"><input type="radio" name="gender_pref" value="male" /><span>Male</span></label>
-              <label class="check-row"><input type="radio" name="gender_pref" value="no_preference" checked /><span>No preference</span></label>
+              <label class="check-row"><input type="radio" name="gender_pref" value="no_preference" checked /><span>No
+                  preference</span></label>
             </div>
           </div>
 
@@ -718,8 +814,13 @@
             <label class="check-row" style="font-size:0.84rem;">
               <input type="checkbox" id="upload-consent" required />
               <span>
-                I consent to Skin Triage securely sending my photos and health information to a licensed healthcare professional for review, and to receiving emails about my submission's status (including when we receive it, if a new photo is needed, when a result is ready, and occasional reminders if I haven't signed in to view a ready result). These emails will never include my results or health details. After I view my result, optional in-app follow-up reminders can be turned off in my account.
-                <a href="/privacy" target="_blank" rel="noopener noreferrer" style="color:var(--brand-cyan-500); text-decoration:underline;">How we handle your data</a>.
+                I consent to Skin Triage securely sending my photos and health information to a licensed healthcare
+                professional for review, and to receiving emails about my submission's status (including when we receive
+                it, if a new photo is needed, when a result is ready, and occasional reminders if I haven't signed in to
+                view a ready result). These emails will never include my results or health details. After I view my
+                result, optional in-app follow-up reminders can be turned off in my account.
+                <a href="/privacy" target="_blank" rel="noopener noreferrer"
+                  style="color:var(--brand-cyan-500); text-decoration:underline;">How we handle your data</a>.
               </span>
             </label>
           </div>
@@ -729,16 +830,20 @@
               <input type="checkbox" id="terms-consent" required />
               <span>
                 I have read and agree to the
-                <a href="/terms" target="_blank" rel="noopener noreferrer" style="color:var(--brand-cyan-500); text-decoration:underline;">Terms and Conditions</a>
+                <a href="/terms" target="_blank" rel="noopener noreferrer"
+                  style="color:var(--brand-cyan-500); text-decoration:underline;">Terms and Conditions</a>
                 and the
-                <a href="/privacy" target="_blank" rel="noopener noreferrer" style="color:var(--brand-cyan-500); text-decoration:underline;">Privacy Policy</a>.
+                <a href="/privacy" target="_blank" rel="noopener noreferrer"
+                  style="color:var(--brand-cyan-500); text-decoration:underline;">Privacy Policy</a>.
               </span>
             </label>
           </div>
 
-          <p id="screening-error-msg" role="alert" style="display:none; color:#DC2626; font-size:0.875rem; font-weight:600; margin:0 0 1rem;"></p>
+          <p id="screening-error-msg" role="alert"
+            style="display:none; color:#DC2626; font-size:0.875rem; font-weight:600; margin:0 0 1rem;"></p>
 
-          <button type="submit" id="submit-review-btn" class="btn-primary" style="width:100%; justify-content:center; padding:0.95rem; font-size:1rem;">
+          <button type="submit" id="submit-review-btn" class="btn-primary"
+            style="width:100%; justify-content:center; padding:0.95rem; font-size:1rem;">
             Submit for Review
           </button>
         </form>
@@ -746,12 +851,19 @@
 
       <!-- Confirmation State -->
       <div class="screening-card" id="screening-success-card" style="display:none; text-align:center;">
-        <div style="width:56px; height:56px; border-radius:50%; background:#ECFDF5; color:#059669; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem;">
-          <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        <div
+          style="width:56px; height:56px; border-radius:50%; background:#ECFDF5; color:#059669; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem;">
+          <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.5">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
         </div>
-        <h2 style="font-size:1.6rem; font-weight:800; color:var(--brand-navy-900); margin:0 0 0.5rem;">Submission Received</h2>
+        <h2 style="font-size:1.6rem; font-weight:800; color:var(--brand-navy-900); margin:0 0 0.5rem;">Submission
+          Received</h2>
         <p style="color:var(--text-secondary); margin:0 auto 1.25rem; max-width:480px; line-height:1.6;">
-          Your Request ID is <strong id="generated-request-id" style="font-family:monospace; color:var(--brand-cyan-500);">ST-0000</strong>. A licensed healthcare professional will review your submission and email your next steps.
+          Your Request ID is <strong id="generated-request-id"
+            style="font-family:monospace; color:var(--brand-cyan-500);">ST-0000</strong>. A licensed healthcare
+          professional will review your submission and email your next steps.
         </p>
         <a href="/" class="btn-primary">Return to Home</a>
       </div>
@@ -770,10 +882,14 @@
       <div class="loader-ring-wrap">
         <div class="loader-ring-outer"></div>
         <div class="loader-ring-inner">
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.4">
+            <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+          </svg>
         </div>
       </div>
-      <p id="loader-step-title" style="font-size:1.08rem; font-weight:700; color:var(--brand-navy-900); margin:0 0 0.3rem;">
+      <p id="loader-step-title"
+        style="font-size:1.08rem; font-weight:700; color:var(--brand-navy-900); margin:0 0 0.3rem;">
         Verifying your submission...
       </p>
       <p id="loader-step-count" style="font-size:0.82rem; color:var(--text-muted); margin:0;">
@@ -786,9 +902,14 @@
         <span class="loader-dot"></span>
         <span class="loader-dot"></span>
       </div>
-      <div style="display:inline-flex; align-items:center; gap:0.45rem; font-size:0.84rem; color:var(--text-secondary);">
-        <span style="width:18px; height:18px; border-radius:50%; background:rgba(0,134,230,0.12); color:var(--brand-cyan-500); display:inline-flex; align-items:center; justify-content:center;">
-          <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+      <div
+        style="display:inline-flex; align-items:center; gap:0.45rem; font-size:0.84rem; color:var(--text-secondary);">
+        <span
+          style="width:18px; height:18px; border-radius:50%; background:rgba(0,134,230,0.12); color:var(--brand-cyan-500); display:inline-flex; align-items:center; justify-content:center;">
+          <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="3">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
         </span>
         <span>Processing your submission</span>
       </div>
@@ -796,13 +917,16 @@
   </div>
 
   <!-- Complete Your Screening Checkout Modal -->
-  <div class="checkout-modal-overlay" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+  <div class="checkout-modal-overlay" id="checkout-modal" role="dialog" aria-modal="true"
+    aria-labelledby="checkout-title">
     <div class="checkout-modal-card">
       <div class="checkout-modal-header">
-        <button type="button" onclick="closeCheckoutModal()" aria-label="Close checkout" style="position:absolute; top:14px; right:14px; width:28px; height:28px; border-radius:6px; border:none; background:transparent; color:var(--text-muted); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:1.25rem; line-height:1;">
+        <button type="button" onclick="closeCheckoutModal()" aria-label="Close checkout"
+          style="position:absolute; top:14px; right:14px; width:28px; height:28px; border-radius:6px; border:none; background:transparent; color:var(--text-muted); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:1.25rem; line-height:1;">
           ×
         </button>
-        <h2 id="checkout-title" style="font-size:1.15rem; font-weight:700; color:var(--brand-navy-900); margin:0 0 0.25rem;">
+        <h2 id="checkout-title"
+          style="font-size:1.15rem; font-weight:700; color:var(--brand-navy-900); margin:0 0 0.25rem;">
           Complete Your Screening
         </h2>
         <p style="font-size:0.8rem; color:var(--text-muted); margin:0;">
@@ -820,134 +944,188 @@
         </div>
 
         <form id="checkout-form" onsubmit="handlePaymentSubmit(event)">
-          <div class="pay-method-tabs" style="margin-top:0;">
-            <button type="button" class="pay-method-tab active" onclick="selectPayMethod(this, 'Card')">
-              <svg aria-hidden="true" width="20" height="14" viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect width="20" height="14" rx="2.5" fill="#0074D4"/>
-                <rect y="3" width="20" height="2.6" fill="#005299"/>
-                <rect x="2.5" y="8.6" width="5" height="2" rx="0.8" fill="#FFFFFF" fill-opacity="0.85"/>
-              </svg>
-              <span>Card</span>
-            </button>
-            <button type="button" class="pay-method-tab" onclick="selectPayMethod(this, 'Cash App Pay')">
-              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect width="18" height="18" rx="4.5" fill="#00D632"/>
-                <path d="M9.6 4.4V5.3C10.7 5.5 11.4 6.1 11.5 7.1H10.1C10 6.6 9.6 6.3 9 6.3C8.3 6.3 7.9 6.6 7.9 7.1C7.9 7.6 8.3 7.8 9.3 8.1C10.7 8.4 11.6 9 11.6 10.3C11.6 11.4 10.8 12.2 9.6 12.4V13.4H8.5V12.4C7.3 12.2 6.5 11.5 6.4 10.4H7.8C7.9 11 8.4 11.3 9.1 11.3C9.8 11.3 10.2 11 10.2 10.4C10.2 9.9 9.8 9.6 8.8 9.4C7.4 9 6.5 8.5 6.5 7.2C6.5 6.1 7.3 5.4 8.5 5.2V4.4H9.6Z" fill="#FFFFFF"/>
-              </svg>
-              <span>Cash App Pay</span>
-            </button>
-            <button type="button" class="pay-method-tab" onclick="selectPayMethod(this, 'Amazon Pay')">
-              <svg aria-hidden="true" width="30" height="18" viewBox="0 0 30 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="0.5" y="0.5" width="29" height="17" rx="3" fill="#FFFFFF" stroke="#E2E8F0"/>
-                <text x="15" y="10.4" text-anchor="middle" fill="#232F3E" font-family="Arial, Helvetica, sans-serif" font-size="7.8" font-weight="800" letter-spacing="-0.3">pay</text>
-                <path d="M8.5 12.9C12.2 14.9 17.5 14.9 21.1 12.7" stroke="#FF9900" stroke-width="1.35" stroke-linecap="round"/>
-                <path d="M20.1 12.2L21.7 12.5L21 14" stroke="#FF9900" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              <span>Amazon Pay</span>
-            </button>
+          <div id="stripe-mode-banner"
+            style="display:none; font-size:0.76rem; font-weight:600; padding:0.5rem 0.75rem; border-radius:8px; margin-bottom:0.85rem;">
           </div>
 
-          <div style="font-size:0.82rem; color:#0074D4; font-weight:600; margin-bottom:0.85rem; display:inline-flex; align-items:center; gap:0.4rem;">
-            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="#00D66F" stroke="#00D66F" stroke-width="1.5">
-              <rect x="4" y="10" width="16" height="11" rx="2.5"/>
-              <path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#00D66F" stroke-width="2.2"/>
-            </svg>
-            <span>Secure, fast checkout with Link</span>
-            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0074D4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-          </div>
+          <div id="stripe-payment-element" style="display:none; margin-bottom:0.9rem;"></div>
 
-          <div id="card-fields-wrap">
-            <div class="form-group" style="margin-bottom:0.75rem;">
-              <label class="form-label" for="card-number" style="font-size:0.82rem;">Card number</label>
-              <div class="card-input-wrap">
-                <input type="text" id="card-number" class="form-input" placeholder="1234 1234 1234 1234" maxlength="19" style="padding-right:138px;" required />
-                <div class="card-brand-badges" aria-hidden="true">
-                  <!-- Mastercard Official -->
-                  <svg width="28" height="18" viewBox="0 0 28 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="28" height="18" rx="3" fill="#252525"/>
-                    <circle cx="11.2" cy="9" r="4.8" fill="#EB001B"/>
-                    <circle cx="16.8" cy="9" r="4.8" fill="#F79E1B"/>
-                    <path d="M14 5.13A4.78 4.78 0 0 1 15.8 9c0 1.56-.75 2.95-1.8 3.87A4.78 4.78 0 0 1 12.2 9c0-1.56.75-2.95 1.8-3.87Z" fill="#FF5F00"/>
-                  </svg>
-                  <!-- VISA Official -->
-                  <svg width="28" height="18" viewBox="0 0 28 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="28" height="18" rx="3" fill="#1434CB"/>
-                    <path d="M11.6 12.2H9.9L11 5.8H12.7L11.6 12.2ZM8.6 5.8L7 10.2L6.8 9.2L6.2 6.4C6.1 6 5.8 5.8 5.4 5.8H2.8L2.7 6C3.4 6.2 4 6.5 4.4 6.8L5.9 12.2H7.7L10.4 5.8H8.6ZM21.8 12.2H23.4L22 5.8H20.6C20.2 5.8 19.9 6 19.8 6.3L17.3 12.2H19.1L19.5 11.2H21.6L21.8 12.2ZM20 9.8L20.9 7.5L21.4 9.8H20ZM17.3 7.3L17.6 5.9C17 5.7 16.3 5.6 15.6 5.6C13.9 5.6 12.7 6.5 12.7 7.7C12.7 8.6 13.5 9.1 14.2 9.4C14.8 9.7 15.1 9.9 15.1 10.2C15.1 10.6 14.5 10.8 14 10.8C13.3 10.8 12.8 10.6 12.3 10.4L12 11.9C12.6 12.1 13.3 12.3 14.1 12.3C15.9 12.3 17.1 11.4 17.1 10.1C17.1 9.1 16.4 8.6 15.5 8.2C14.9 7.9 14.6 7.7 14.6 7.4C14.6 7.1 15 6.8 15.7 6.8C16.3 6.8 16.8 6.9 17.3 7.3Z" fill="#FFFFFF"/>
-                  </svg>
-                  <!-- AMEX Official -->
-                  <svg width="28" height="18" viewBox="0 0 28 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="28" height="18" rx="3" fill="#016FD0"/>
-                    <text x="14" y="8.2" text-anchor="middle" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="4.3" font-weight="900" letter-spacing="0.15">AMERICAN</text>
-                    <text x="14" y="13.2" text-anchor="middle" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="4.3" font-weight="900" letter-spacing="0.15">EXPRESS</text>
-                  </svg>
-                  <!-- JCB Official -->
-                  <svg width="28" height="18" viewBox="0 0 28 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="0.5" y="0.5" width="27" height="17" rx="2.5" fill="#FFFFFF" stroke="#E2E8F0"/>
-                    <path d="M2.2 4.5C2.2 3.1 3.3 2 4.7 2H9.2V13.5C9.2 14.9 8.1 16 6.7 16H2.2V4.5Z" fill="#0E4C96"/>
-                    <path d="M10.5 4.5C10.5 3.1 11.6 2 13 2H17.5V13.5C17.5 14.9 16.4 16 15 16H10.5V4.5Z" fill="#E0002B"/>
-                    <path d="M18.8 4.5C18.8 3.1 19.9 2 21.3 2H25.8V13.5C25.8 14.9 24.7 16 23.3 16H18.8V4.5Z" fill="#00A94F"/>
-                    <text x="5.7" y="11" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="6" font-weight="900">J</text>
-                    <text x="14" y="11" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="6" font-weight="900">C</text>
-                    <text x="22.3" y="11" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="6" font-weight="900">B</text>
-                  </svg>
-                </div>
-              </div>
+          <div id="mock-payment-fields">
+            <div class="pay-method-tabs" style="margin-top:0;">
+              <button type="button" class="pay-method-tab active" onclick="selectPayMethod(this, 'Card')">
+                <svg aria-hidden="true" width="20" height="14" viewBox="0 0 20 14" fill="none"
+                  xmlns="http://www.w3.org/2000/svg">
+                  <rect width="20" height="14" rx="2.5" fill="#0074D4" />
+                  <rect y="3" width="20" height="2.6" fill="#005299" />
+                  <rect x="2.5" y="8.6" width="5" height="2" rx="0.8" fill="#FFFFFF" fill-opacity="0.85" />
+                </svg>
+                <span>Card</span>
+              </button>
+              <button type="button" class="pay-method-tab" onclick="selectPayMethod(this, 'Cash App Pay')">
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none"
+                  xmlns="http://www.w3.org/2000/svg">
+                  <rect width="18" height="18" rx="4.5" fill="#00D632" />
+                  <path
+                    d="M9.6 4.4V5.3C10.7 5.5 11.4 6.1 11.5 7.1H10.1C10 6.6 9.6 6.3 9 6.3C8.3 6.3 7.9 6.6 7.9 7.1C7.9 7.6 8.3 7.8 9.3 8.1C10.7 8.4 11.6 9 11.6 10.3C11.6 11.4 10.8 12.2 9.6 12.4V13.4H8.5V12.4C7.3 12.2 6.5 11.5 6.4 10.4H7.8C7.9 11 8.4 11.3 9.1 11.3C9.8 11.3 10.2 11 10.2 10.4C10.2 9.9 9.8 9.6 8.8 9.4C7.4 9 6.5 8.5 6.5 7.2C6.5 6.1 7.3 5.4 8.5 5.2V4.4H9.6Z"
+                    fill="#FFFFFF" />
+                </svg>
+                <span>Cash App Pay</span>
+              </button>
+              <button type="button" class="pay-method-tab" onclick="selectPayMethod(this, 'Amazon Pay')">
+                <svg aria-hidden="true" width="30" height="18" viewBox="0 0 30 18" fill="none"
+                  xmlns="http://www.w3.org/2000/svg">
+                  <rect x="0.5" y="0.5" width="29" height="17" rx="3" fill="#FFFFFF" stroke="#E2E8F0" />
+                  <text x="15" y="10.4" text-anchor="middle" fill="#232F3E" font-family="Arial, Helvetica, sans-serif"
+                    font-size="7.8" font-weight="800" letter-spacing="-0.3">pay</text>
+                  <path d="M8.5 12.9C12.2 14.9 17.5 14.9 21.1 12.7" stroke="#FF9900" stroke-width="1.35"
+                    stroke-linecap="round" />
+                  <path d="M20.1 12.2L21.7 12.5L21 14" stroke="#FF9900" stroke-width="1.15" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg>
+                <span>Amazon Pay</span>
+              </button>
             </div>
-            <div class="form-grid-2" style="gap:0.75rem; margin-bottom:0.75rem;">
-              <div>
-                <label class="form-label" for="card-exp" style="font-size:0.82rem;">Expiration date</label>
-                <input type="text" id="card-exp" class="form-input" placeholder="MM / YY" maxlength="7" required />
-              </div>
-              <div>
-                <label class="form-label" for="card-cvc" style="font-size:0.82rem;">Security code</label>
+
+            <div
+              style="font-size:0.82rem; color:#0074D4; font-weight:600; margin-bottom:0.85rem; display:inline-flex; align-items:center; gap:0.4rem;">
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="#00D66F" stroke="#00D66F"
+                stroke-width="1.5">
+                <rect x="4" y="10" width="16" height="11" rx="2.5" />
+                <path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#00D66F" stroke-width="2.2" />
+              </svg>
+              <span>Secure, fast checkout with Link</span>
+              <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0074D4"
+                stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </div>
+
+            <div id="card-fields-wrap">
+              <div class="form-group" style="margin-bottom:0.75rem;">
+                <label class="form-label" for="card-number" style="font-size:0.82rem;">Card number</label>
                 <div class="card-input-wrap">
-                  <input type="text" id="card-cvc" class="form-input" placeholder="CVC" maxlength="4" style="padding-right:42px;" required />
+                  <input type="text" id="card-number" class="form-input" placeholder="1234 1234 1234 1234"
+                    maxlength="19" style="padding-right:138px;" required />
                   <div class="card-brand-badges" aria-hidden="true">
-                    <svg width="24" height="16" viewBox="0 0 24 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <rect x="0.75" y="0.75" width="22.5" height="14.5" rx="2.25" stroke="#94A3B8" stroke-width="1.3"/>
-                      <rect x="1" y="3.5" width="22" height="2.8" fill="#CBD5E1"/>
-                      <text x="15.5" y="12.5" text-anchor="middle" fill="#64748B" font-family="monospace" font-size="5.5" font-weight="700">123</text>
+                    <!-- Mastercard Official -->
+                    <svg width="28" height="18" viewBox="0 0 28 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <rect width="28" height="18" rx="3" fill="#252525" />
+                      <circle cx="11.2" cy="9" r="4.8" fill="#EB001B" />
+                      <circle cx="16.8" cy="9" r="4.8" fill="#F79E1B" />
+                      <path
+                        d="M14 5.13A4.78 4.78 0 0 1 15.8 9c0 1.56-.75 2.95-1.8 3.87A4.78 4.78 0 0 1 12.2 9c0-1.56.75-2.95 1.8-3.87Z"
+                        fill="#FF5F00" />
+                    </svg>
+                    <!-- VISA Official -->
+                    <svg width="28" height="18" viewBox="0 0 28 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <rect width="28" height="18" rx="3" fill="#1434CB" />
+                      <path
+                        d="M11.6 12.2H9.9L11 5.8H12.7L11.6 12.2ZM8.6 5.8L7 10.2L6.8 9.2L6.2 6.4C6.1 6 5.8 5.8 5.4 5.8H2.8L2.7 6C3.4 6.2 4 6.5 4.4 6.8L5.9 12.2H7.7L10.4 5.8H8.6ZM21.8 12.2H23.4L22 5.8H20.6C20.2 5.8 19.9 6 19.8 6.3L17.3 12.2H19.1L19.5 11.2H21.6L21.8 12.2ZM20 9.8L20.9 7.5L21.4 9.8H20ZM17.3 7.3L17.6 5.9C17 5.7 16.3 5.6 15.6 5.6C13.9 5.6 12.7 6.5 12.7 7.7C12.7 8.6 13.5 9.1 14.2 9.4C14.8 9.7 15.1 9.9 15.1 10.2C15.1 10.6 14.5 10.8 14 10.8C13.3 10.8 12.8 10.6 12.3 10.4L12 11.9C12.6 12.1 13.3 12.3 14.1 12.3C15.9 12.3 17.1 11.4 17.1 10.1C17.1 9.1 16.4 8.6 15.5 8.2C14.9 7.9 14.6 7.7 14.6 7.4C14.6 7.1 15 6.8 15.7 6.8C16.3 6.8 16.8 6.9 17.3 7.3Z"
+                        fill="#FFFFFF" />
+                    </svg>
+                    <!-- AMEX Official -->
+                    <svg width="28" height="18" viewBox="0 0 28 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <rect width="28" height="18" rx="3" fill="#016FD0" />
+                      <text x="14" y="8.2" text-anchor="middle" fill="#FFFFFF"
+                        font-family="Arial, Helvetica, sans-serif" font-size="4.3" font-weight="900"
+                        letter-spacing="0.15">AMERICAN</text>
+                      <text x="14" y="13.2" text-anchor="middle" fill="#FFFFFF"
+                        font-family="Arial, Helvetica, sans-serif" font-size="4.3" font-weight="900"
+                        letter-spacing="0.15">EXPRESS</text>
+                    </svg>
+                    <!-- JCB Official -->
+                    <svg width="28" height="18" viewBox="0 0 28 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <rect x="0.5" y="0.5" width="27" height="17" rx="2.5" fill="#FFFFFF" stroke="#E2E8F0" />
+                      <path d="M2.2 4.5C2.2 3.1 3.3 2 4.7 2H9.2V13.5C9.2 14.9 8.1 16 6.7 16H2.2V4.5Z" fill="#0E4C96" />
+                      <path d="M10.5 4.5C10.5 3.1 11.6 2 13 2H17.5V13.5C17.5 14.9 16.4 16 15 16H10.5V4.5Z"
+                        fill="#E0002B" />
+                      <path d="M18.8 4.5C18.8 3.1 19.9 2 21.3 2H25.8V13.5C25.8 14.9 24.7 16 23.3 16H18.8V4.5Z"
+                        fill="#00A94F" />
+                      <text x="5.7" y="11" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif"
+                        font-size="6" font-weight="900">J</text>
+                      <text x="14" y="11" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif"
+                        font-size="6" font-weight="900">C</text>
+                      <text x="22.3" y="11" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif"
+                        font-size="6" font-weight="900">B</text>
                     </svg>
                   </div>
                 </div>
               </div>
+              <div class="form-grid-2" style="gap:0.75rem; margin-bottom:0.75rem;">
+                <div>
+                  <label class="form-label" for="card-exp" style="font-size:0.82rem;">Expiration date</label>
+                  <input type="text" id="card-exp" class="form-input" placeholder="MM / YY" maxlength="7" required />
+                </div>
+                <div>
+                  <label class="form-label" for="card-cvc" style="font-size:0.82rem;">Security code</label>
+                  <div class="card-input-wrap">
+                    <input type="text" id="card-cvc" class="form-input" placeholder="CVC" maxlength="4"
+                      style="padding-right:42px;" required />
+                    <div class="card-brand-badges" aria-hidden="true">
+                      <svg width="24" height="16" viewBox="0 0 24 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="0.75" y="0.75" width="22.5" height="14.5" rx="2.25" stroke="#94A3B8"
+                          stroke-width="1.3" />
+                        <rect x="1" y="3.5" width="22" height="2.8" fill="#CBD5E1" />
+                        <text x="15.5" y="12.5" text-anchor="middle" fill="#64748B" font-family="monospace"
+                          font-size="5.5" font-weight="700">123</text>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom:0.9rem;">
+                <label class="form-label" for="card-country" style="font-size:0.82rem;">Country</label>
+                <select id="card-country" class="form-input">
+                  <option value="US" selected>United States</option>
+                  <option value="PH">Philippines</option>
+                  <option value="CA">Canada</option>
+                </select>
+              </div>
             </div>
-            <div class="form-group" style="margin-bottom:0.9rem;">
-              <label class="form-label" for="card-country" style="font-size:0.82rem;">Country</label>
-              <select id="card-country" class="form-input">
-                <option value="US" selected>United States</option>
-                <option value="PH">Philippines</option>
-                <option value="CA">Canada</option>
-              </select>
+
+            <div
+              style="border:1px solid var(--border-light); border-radius:10px; padding:0.9rem; margin-bottom:1rem; background:#FAFCFE;">
+              <span
+                style="display:inline-block; font-size:0.68rem; font-weight:600; color:var(--text-muted); border:1px solid var(--border-light); border-radius:4px; padding:1px 6px; margin-bottom:0.35rem; background:#FFFFFF;">Optional</span>
+              <p style="font-size:0.84rem; font-weight:600; color:var(--text-primary); margin:0 0 0.65rem;">Save my
+                information for faster checkout</p>
+              <div class="form-group" style="margin-bottom:0.6rem;">
+                <label class="form-label" for="link-email" style="font-size:0.78rem;">Email</label>
+                <input type="email" id="link-email" class="form-input" placeholder="you@example.com" />
+              </div>
+              <div class="form-group" style="margin-bottom:0.6rem;">
+                <label class="form-label" for="link-phone" style="font-size:0.78rem;">Mobile number</label>
+                <input type="tel" id="link-phone" class="form-input" placeholder="(555) 123-4567" />
+              </div>
+              <div class="form-group" style="margin-bottom:0.55rem;">
+                <label class="form-label" for="link-name" style="font-size:0.78rem;">Full name</label>
+                <input type="text" id="link-name" class="form-input" placeholder="First and last name" />
+              </div>
+              <p style="font-size:0.7rem; color:var(--text-muted); line-height:1.45; margin:0;">
+                <strong style="color:#475569;">link</strong> · By providing phone number and email, you agree to create
+                an account subject to Link's <a href="/terms"
+                  style="color:var(--text-secondary); text-decoration:underline;">Terms</a> and <a href="/privacy"
+                  style="color:var(--text-secondary); text-decoration:underline;">Privacy Policy</a>.
+              </p>
             </div>
           </div>
 
-          <div style="border:1px solid var(--border-light); border-radius:10px; padding:0.9rem; margin-bottom:1rem; background:#FAFCFE;">
-            <span style="display:inline-block; font-size:0.68rem; font-weight:600; color:var(--text-muted); border:1px solid var(--border-light); border-radius:4px; padding:1px 6px; margin-bottom:0.35rem; background:#FFFFFF;">Optional</span>
-            <p style="font-size:0.84rem; font-weight:600; color:var(--text-primary); margin:0 0 0.65rem;">Save my information for faster checkout</p>
-            <div class="form-group" style="margin-bottom:0.6rem;">
-              <label class="form-label" for="link-email" style="font-size:0.78rem;">Email</label>
-              <input type="email" id="link-email" class="form-input" placeholder="you@example.com" />
-            </div>
-            <div class="form-group" style="margin-bottom:0.6rem;">
-              <label class="form-label" for="link-phone" style="font-size:0.78rem;">Mobile number</label>
-              <input type="tel" id="link-phone" class="form-input" placeholder="(555) 123-4567" />
-            </div>
-            <div class="form-group" style="margin-bottom:0.55rem;">
-              <label class="form-label" for="link-name" style="font-size:0.78rem;">Full name</label>
-              <input type="text" id="link-name" class="form-input" placeholder="First and last name" />
-            </div>
-            <p style="font-size:0.7rem; color:var(--text-muted); line-height:1.45; margin:0;">
-              <strong style="color:#475569;">link</strong> · By providing phone number and email, you agree to create an account subject to Link's <a href="/terms" style="color:var(--text-secondary); text-decoration:underline;">Terms</a> and <a href="/privacy" style="color:var(--text-secondary); text-decoration:underline;">Privacy Policy</a>.
-            </p>
-          </div>
+          <p id="stripe-error-message" role="alert"
+            style="display:none; color:#DC2626; font-size:0.84rem; font-weight:600; text-align:center; margin:0 0 0.75rem;">
+          </p>
 
-          <button type="submit" id="pay-now-btn" class="btn-primary" style="width:100%; justify-content:center; padding:0.9rem; font-size:0.98rem;">
+          <button type="submit" id="pay-now-btn" class="btn-primary"
+            style="width:100%; justify-content:center; padding:0.9rem; font-size:0.98rem;">
             Pay $9.99
           </button>
 
-          <div style="display:flex; align-items:center; justify-content:center; gap:0.4rem; font-size:0.75rem; color:var(--text-muted); margin-top:0.75rem;">
-            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <div
+            style="display:flex; align-items:center; justify-content:center; gap:0.4rem; font-size:0.75rem; color:var(--text-muted); margin-top:0.75rem;">
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
             <span>Secure payment processed by Stripe</span>
           </div>
         </form>
@@ -1235,6 +1413,107 @@
       'Preparing checkout...'
     ];
 
+    let activeStripeCheckout = null;
+    let checkoutBackendStatus = { configured: false, demoMode: true, mode: 'test' };
+
+    function setCheckoutError(msg) {
+      const errEl = document.getElementById('stripe-error-message');
+      if (!errEl) return;
+      if (!msg) {
+        errEl.style.display = 'none';
+        errEl.textContent = '';
+      } else {
+        errEl.textContent = msg;
+        errEl.style.display = 'block';
+      }
+    }
+
+    function setMockFieldsEnabled(visible) {
+      const mockWrap = document.getElementById('mock-payment-fields');
+      const cardIds = ['card-number', 'card-exp', 'card-cvc'];
+      if (mockWrap) mockWrap.style.display = visible ? 'block' : 'none';
+      cardIds.forEach(id => {
+        const inp = document.getElementById(id);
+        if (!inp) return;
+        if (visible) inp.setAttribute('required', 'required');
+        else inp.removeAttribute('required');
+      });
+    }
+
+    async function initializeCheckoutSession() {
+      const bannerEl = document.getElementById('stripe-mode-banner');
+      const stripeMountEl = document.getElementById('stripe-payment-element');
+      const payBtn = document.getElementById('pay-now-btn');
+      const email = (document.getElementById('email')?.value || '').trim();
+      const requestId = (document.getElementById('generated-request-id')?.textContent || '').trim();
+
+      activeStripeCheckout = null;
+      setCheckoutError('');
+      stripeMountEl.innerHTML = '';
+      stripeMountEl.style.display = 'none';
+      bannerEl.style.display = 'none';
+      payBtn.disabled = false;
+      payBtn.textContent = 'Pay $9.99';
+
+      try {
+        const resp = await fetch('/api/create-payment-intent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, requestId })
+        });
+        const data = await resp.json();
+        checkoutBackendStatus = data;
+
+        if (data.configured && data.clientSecret && data.publishableKey && typeof window.Stripe === 'function') {
+          const stripe = window.Stripe(data.publishableKey);
+          const elements = stripe.elements({
+            clientSecret: data.clientSecret,
+            appearance: { theme: 'stripe' }
+          });
+          const paymentElement = elements.create('payment', { layout: 'tabs' });
+          setMockFieldsEnabled(false);
+          stripeMountEl.style.display = 'block';
+          paymentElement.mount('#stripe-payment-element');
+
+          if (data.demoMode) {
+            bannerEl.style.display = 'block';
+            bannerEl.style.background = '#F0F9FF';
+            bannerEl.style.border = '1px solid #BAE6FD';
+            bannerEl.style.color = '#0369A1';
+            bannerEl.textContent = 'Demo Mode · Test payment active (no real charge)';
+          }
+
+          activeStripeCheckout = {
+            stripe,
+            elements,
+            paymentIntentId: data.paymentIntentId,
+            confirmationProof: data.confirmationProof,
+            email
+          };
+          return;
+        }
+
+        // Keys not configured in .env yet -> preserve exact existing UI modal cleanly
+        setMockFieldsEnabled(true);
+        bannerEl.style.display = 'block';
+        if (data.demoMode) {
+          bannerEl.style.background = '#FFFBEB';
+          bannerEl.style.border = '1px solid #FDE68A';
+          bannerEl.style.color = '#92400E';
+          bannerEl.textContent = 'Demo preview active · Add Stripe Test keys to .env to connect real test checkout.';
+        } else {
+          bannerEl.style.background = '#FEF2F2';
+          bannerEl.style.border = '1px solid #FECACA';
+          bannerEl.style.color = '#991B1B';
+          bannerEl.textContent = data.error || 'Live Stripe keys are not configured yet.';
+          payBtn.disabled = true;
+        }
+      } catch (err) {
+        setMockFieldsEnabled(true);
+        setCheckoutError('Unable to initialize payment right now. Please try again.');
+      }
+    }
+
     function startUploadProgressAndCheckout() {
       const screen = document.getElementById('upload-progress-screen');
       const titleEl = document.getElementById('loader-step-title');
@@ -1260,6 +1539,7 @@
           clearInterval(timer);
           screen.style.display = 'none';
           document.getElementById('checkout-modal').style.display = 'flex';
+          initializeCheckoutSession();
         }
       }, 650);
     }
@@ -1268,8 +1548,8 @@
       document.querySelectorAll('.pay-method-tab').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       const cardFields = document.getElementById('card-fields-wrap');
-      const isCard = method === 'Card';
-      cardFields.style.display = isCard ? 'block' : 'none';
+      const isCard = method === 'Card' && document.getElementById('mock-payment-fields').style.display !== 'none';
+      cardFields.style.display = method === 'Card' ? 'block' : 'none';
       cardFields.querySelectorAll('input').forEach(inp => {
         if (isCard) inp.setAttribute('required', 'required');
         else inp.removeAttribute('required');
@@ -1280,20 +1560,126 @@
       document.getElementById('checkout-modal').style.display = 'none';
     }
 
-    function handlePaymentSubmit(e) {
+    async function completeScreeningSubmission(paymentIntentId) {
+      const reqId = (document.getElementById('generated-request-id')?.textContent || '').trim();
+      const email = (document.getElementById('email')?.value || '').trim();
+      try {
+        const resp = await fetch('/api/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ requestId: reqId, email, paymentIntentId })
+        });
+        const data = await resp.json();
+        if (data && data.trackingId) {
+          document.getElementById('generated-request-id').textContent = data.trackingId;
+        }
+      } catch (_) { }
+      closeCheckoutModal();
+      document.getElementById('screening-form-card').style.display = 'none';
+      document.getElementById('screening-success-card').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function handlePaymentSubmit(e) {
       e.preventDefault();
       const payBtn = document.getElementById('pay-now-btn');
-      payBtn.disabled = true;
-      payBtn.textContent = 'Processing payment...';
-      setTimeout(() => {
+      setCheckoutError('');
+
+      if (activeStripeCheckout) {
+        const { stripe, elements, paymentIntentId, confirmationProof, email } = activeStripeCheckout;
+        payBtn.disabled = true;
+        payBtn.textContent = 'Processing payment...';
+
+        const returnUrl = window.location.origin + window.location.pathname;
+        const { error, paymentIntent } = await stripe.confirmPayment({
+          elements,
+          redirect: 'if_required',
+          confirmParams: { return_url: returnUrl }
+        });
+
+        if (error) {
+          setCheckoutError(error.message || 'Payment failed. Please try again.');
+          payBtn.disabled = false;
+          payBtn.textContent = 'Pay $9.99';
+          return;
+        }
+
+        if (paymentIntent && paymentIntent.status === 'succeeded') {
+          try {
+            const verifyResp = await fetch('/api/confirm-payment', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                paymentIntentId: paymentIntent.id || paymentIntentId,
+                confirmationProof,
+                email
+              })
+            });
+            const verified = await verifyResp.json();
+            if (!verified.paid) {
+              setCheckoutError(verified.error || 'Payment verification failed.');
+              payBtn.disabled = false;
+              payBtn.textContent = 'Pay $9.99';
+              return;
+            }
+          } catch (_) {
+            setCheckoutError('Could not verify payment. Please contact support with your receipt.');
+            payBtn.disabled = false;
+            payBtn.textContent = 'Pay $9.99';
+            return;
+          }
+
+          payBtn.disabled = false;
+          payBtn.textContent = 'Pay $9.99';
+          await completeScreeningSubmission(paymentIntent.id || paymentIntentId);
+          return;
+        }
+
+        setCheckoutError('Payment is still processing. Please wait a moment and try again.');
         payBtn.disabled = false;
         payBtn.textContent = 'Pay $9.99';
-        closeCheckoutModal();
-        document.getElementById('screening-form-card').style.display = 'none';
-        document.getElementById('screening-success-card').style.display = 'block';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      if (!checkoutBackendStatus.demoMode) {
+        setCheckoutError('Live Stripe keys are required before accepting live payments.');
+        return;
+      }
+
+      // Demo preview fallback when .env test keys are not set yet
+      payBtn.disabled = true;
+      payBtn.textContent = 'Processing payment...';
+      setTimeout(async () => {
+        payBtn.disabled = false;
+        payBtn.textContent = 'Pay $9.99';
+        await completeScreeningSubmission(null);
       }, 900);
     }
+
+    // Handle redirect returns from async/redirect payment methods (e.g. Cash App Pay / 3DS)
+    (async function checkStripeRedirectReturn() {
+      const qs = new URLSearchParams(window.location.search);
+      const piId = qs.get('payment_intent');
+      const clientSecret = qs.get('payment_intent_client_secret');
+      const redirectStatus = qs.get('redirect_status');
+      if (!piId || !clientSecret) return;
+
+      window.history.replaceState(null, '', window.location.pathname);
+      if (redirectStatus !== 'succeeded') return;
+      try {
+        const resp = await fetch('/api/confirm-payment', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ paymentIntentId: piId, clientSecret })
+        });
+        const verified = await resp.json();
+        if (verified && verified.paid) {
+          document.getElementById('zip-gate-screen').style.display = 'none';
+          document.getElementById('screening-portal-section').style.display = 'block';
+          await completeScreeningSubmission(piId);
+        }
+      } catch (_) { }
+    })();
 
     // Custom Branded Select Dropdown Enhancer
     (function initCustomSelects() {
@@ -1380,4 +1766,5 @@
     })();
   </script>
 </body>
+
 </html>

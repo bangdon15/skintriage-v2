@@ -1,8 +1,20 @@
+require('dotenv').config();
 const express = require('express');
 const path = require('path');
+const {
+  handleAdminMode,
+  handleCreatePaymentIntent,
+  handleConfirmPayment,
+  handleStripeWebhook
+} = require('./lib/paymentHandlers');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
+
+// Raw body must run before express.json() for Stripe webhook signature verification
+app.post('/api/stripe-webhook', express.raw({ type: 'application/json' }), (req, res) =>
+  handleStripeWebhook(req, res, req.body)
+);
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -51,6 +63,11 @@ app.get('/api/track/:id', (req, res) => {
     res.status(404).json({ success: false, message: 'No check-in found with this Request ID.' });
   }
 });
+
+// Stripe Payment & Demo/Live Mode APIs
+app.all('/api/admin/mode', (req, res) => handleAdminMode(req, res));
+app.post('/api/create-payment-intent', (req, res) => handleCreatePaymentIntent(req, res));
+app.post('/api/confirm-payment', (req, res) => handleConfirmPayment(req, res));
 
 // Clean URLs
 app.get('/submit', (req, res) => res.sendFile(path.join(__dirname, 'submit.html')));
