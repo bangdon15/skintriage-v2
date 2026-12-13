@@ -119,20 +119,80 @@ export const AdminMapTab: React.FC<AdminMapTabProps> = ({
     [coveredZips]
   );
 
+  const groupedCoveredZips = useMemo(() => {
+    type GroupedZip = {
+      zip: string;
+      city: string;
+      state: string;
+      lat: number | null;
+      lng: number | null;
+      sources: Array<'office' | 'dermatologist' | 'service_zip'>;
+      entities: string[];
+      active: boolean;
+    };
+
+    const byZip = new Map<string, GroupedZip>();
+    const sourceOrder: Record<'office' | 'dermatologist' | 'service_zip', number> = {
+      office: 0,
+      dermatologist: 1,
+      service_zip: 2
+    };
+
+    for (const z of coveredZips) {
+      let group = byZip.get(z.zip);
+      if (!group) {
+        group = {
+          zip: z.zip,
+          city: z.city || '',
+          state: z.state || '',
+          lat: z.lat ?? null,
+          lng: z.lng ?? null,
+          sources: [],
+          entities: [],
+          active: false
+        };
+        byZip.set(z.zip, group);
+      }
+      if (!group.city && z.city) group.city = z.city;
+      if (!group.state && z.state) group.state = z.state;
+      if (group.lat == null && z.lat != null) group.lat = z.lat;
+      if (group.lng == null && z.lng != null) group.lng = z.lng;
+      if (z.active) group.active = true;
+      if (!group.sources.includes(z.source)) {
+        group.sources.push(z.source);
+        group.sources.sort((a, b) => sourceOrder[a] - sourceOrder[b]);
+      }
+
+      // Clean provider/practice name (strip " — Main office" and "(Solo)" suffixes so duplicates collapse cleanly)
+      const baseName = String(z.entityName || '')
+        .replace(/\s+[—–-]\s+Main office$/i, '')
+        .replace(/\s*\(Solo\)$/i, '')
+        .trim();
+      if (baseName && !group.entities.includes(baseName)) {
+        group.entities.push(baseName);
+      }
+    }
+
+    return Array.from(byZip.values()).sort((a, b) => {
+      if (a.active !== b.active) return a.active ? -1 : 1;
+      return a.zip.localeCompare(b.zip);
+    });
+  }, [coveredZips]);
+
   const uniqueActiveZipCount = useMemo(
-    () => new Set(coveredZips.filter((z) => z.active).map((z) => z.zip)).size,
-    [coveredZips]
+    () => groupedCoveredZips.filter((z) => z.active).length,
+    [groupedCoveredZips]
   );
 
   const filteredCoveredZips = useMemo(() => {
     const q = zipFilter.trim().toLowerCase();
-    if (!q) return coveredZips;
-    return coveredZips.filter((z) =>
-      [z.zip, z.city, z.state, z.entityName, z.source].some((v) =>
+    if (!q) return groupedCoveredZips;
+    return groupedCoveredZips.filter((z) =>
+      [z.zip, z.city, z.state, z.entities.join(' '), z.sources.join(' ')].some((v) =>
         String(v || '').toLowerCase().includes(q)
       )
     );
-  }, [coveredZips, zipFilter]);
+  }, [groupedCoveredZips, zipFilter]);
 
   const focusZipOnMap = (lat: number | null, lng: number | null) => {
     if (!mapRef.current || lat == null || lng == null) return;
@@ -441,7 +501,7 @@ export const AdminMapTab: React.FC<AdminMapTabProps> = ({
               style={{ maxWidth: '24rem' }}
             />
             <span style={{ fontSize: '0.78rem', color: 'var(--adm-muted-fg)' }}>
-              Showing {filteredCoveredZips.length} of {coveredZips.length} ZIP entries
+              Showing {filteredCoveredZips.length} of {groupedCoveredZips.length} unique ZIP codes
             </span>
           </div>
 
@@ -456,14 +516,14 @@ export const AdminMapTab: React.FC<AdminMapTabProps> = ({
                   <tr>
                     <th>ZIP Code</th>
                     <th>City / State</th>
-                    <th>Coverage Source</th>
-                    <th>Provider / Practice</th>
+                    <th>Coverage Type</th>
+                    <th>Covered By (Practices / Providers)</th>
                     <th>Status</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredCoveredZips.map((z) => (
-                    <tr key={`${z.zip}-${z.source}-${z.entityName}`}>
+                    <tr key={z.zip}>
                       <td>
                         <button
                           type="button"
@@ -487,35 +547,42 @@ export const AdminMapTab: React.FC<AdminMapTabProps> = ({
                       </td>
                       <td>{[z.city, z.state].filter(Boolean).join(', ') || '—'}</td>
                       <td>
-                        <span
-                          style={{
-                            fontSize: '0.74rem',
-                            fontWeight: 600,
-                            padding: '0.18rem 0.55rem',
-                            borderRadius: '999px',
-                            background:
-                              z.source === 'service_zip'
-                                ? '#F0FDFA'
-                                : z.source === 'office'
-                                  ? '#EFF6FF'
-                                  : '#F8FAFC',
-                            color:
-                              z.source === 'service_zip'
-                                ? '#0F766E'
-                                : z.source === 'office'
-                                  ? '#1D4ED8'
-                                  : '#334155',
-                            border: '1px solid #E2E8F0'
-                          }}
-                        >
-                          {z.source === 'dermatologist'
-                            ? 'Clinician ZIP'
-                            : z.source === 'office'
-                              ? 'Office Location'
-                              : 'Service ZIP'}
-                        </span>
+                        <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap' }}>
+                          {z.sources.map((src) => (
+                            <span
+                              key={src}
+                              style={{
+                                fontSize: '0.72rem',
+                                fontWeight: 600,
+                                padding: '0.16rem 0.5rem',
+                                borderRadius: '999px',
+                                background:
+                                  src === 'service_zip'
+                                    ? '#F0FDFA'
+                                    : src === 'office'
+                                      ? '#EFF6FF'
+                                      : '#F8FAFC',
+                                color:
+                                  src === 'service_zip'
+                                    ? '#0F766E'
+                                    : src === 'office'
+                                      ? '#1D4ED8'
+                                      : '#334155',
+                                border: '1px solid #E2E8F0'
+                              }}
+                            >
+                              {src === 'dermatologist'
+                                ? 'Clinician ZIP'
+                                : src === 'office'
+                                  ? 'Office Location'
+                                  : 'Service ZIP'}
+                            </span>
+                          ))}
+                        </div>
                       </td>
-                      <td style={{ fontWeight: 500 }}>{z.entityName}</td>
+                      <td style={{ fontWeight: 500, fontSize: '0.84rem' }}>
+                        {z.entities.join(' · ') || '—'}
+                      </td>
                       <td>
                         <span
                           style={{

@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
 import { AuthModal } from './components/AuthModal';
 import { HomePage } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
@@ -35,26 +35,10 @@ const ScrollManager: React.FC = () => {
   return null;
 };
 
-const AdminSessionGuard: React.FC = () => {
-  const { user, role, loading } = useAuth();
-  const { pathname } = useLocation();
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    if (loading || !user || role !== 'admin') return;
-    if (pathname !== '/admin') {
-      navigate('/admin', { replace: true });
-    }
-  }, [loading, user, role, pathname, navigate]);
-
-  return null;
-};
-
 export const App: React.FC = () => (
   <AuthProvider>
     <BrowserRouter>
       <ScrollManager />
-      <AdminSessionGuard />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/about" element={<AboutPage />} />
