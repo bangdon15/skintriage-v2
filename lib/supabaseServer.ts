@@ -1,4 +1,4 @@
-import crypto from 'node:crypto';
+import crypto from 'crypto';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 export interface SupabaseEnvConfig {
