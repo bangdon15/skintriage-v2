@@ -1,4 +1,9 @@
-server.js
-*.log
-.env*
+.env
+.env.*
 !.env.example
+*.log
+server.ts
+node_modules
+dist
+supabase/
+Skin_Triage_v2_User_Manual.pdf
