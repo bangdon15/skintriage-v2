@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AdminState,
   ConfirmDialogSpec,
@@ -16,8 +16,7 @@ import { AdminUsersTab } from '../components/admin/AdminUsersTab';
 import { AdminPracticesTab, OnboardPracticePayload } from '../components/admin/AdminPracticesTab';
 import { AdminEmailListTab } from '../components/admin/AdminEmailListTab';
 import { AdminSettingsTab } from '../components/admin/AdminSettingsTab';
-import { getSupabaseClient } from '../lib/supabase';
-import { useAuth } from '../context/AuthContext';
+import { getAdminSupabaseClient } from '../lib/supabase';
 import '../styles/admin.css';
 
 type AdminTab =
@@ -32,7 +31,7 @@ type AdminTab =
   | 'settings';
 
 export const AdminPage: React.FC = () => {
-  const { user, role, accessToken, loading: authLoading, signOut: supabaseSignOut } = useAuth();
+  const adminTokenRef = useRef<string | null>(null);
   const [screen, setScreen] = useState<'checking' | 'auth' | 'denied' | 'shell'>('checking');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -60,7 +59,7 @@ export const AdminPage: React.FC = () => {
 
   const loadLiveAdminData = useCallback(
     async (tokenOverride?: string | null) => {
-      const token = tokenOverride || accessToken;
+      const token = tokenOverride || adminTokenRef.current;
       if (!token) return;
       setDataLoading(true);
       try {
@@ -86,7 +85,7 @@ export const AdminPage: React.FC = () => {
         setDataLoading(false);
       }
     },
-    [accessToken, showToast]
+    [showToast]
   );
 
   const runAdminAction = useCallback(
@@ -95,13 +94,14 @@ export const AdminPage: React.FC = () => {
       successTitle?: string,
       successDesc?: string
     ): Promise<Record<string, unknown> | null> => {
-      if (!accessToken) return null;
+      const token = adminTokenRef.current;
+      if (!token) return null;
       try {
         const resp = await fetch('/api/admin/action', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${accessToken}`
+            Authorization: `Bearer ${token}`
           },
           body: JSON.stringify(payload)
         });
@@ -120,7 +120,7 @@ export const AdminPage: React.FC = () => {
         return null;
       }
     },
-    [accessToken, showToast]
+    [showToast]
   );
 
   useEffect(() => {
@@ -128,19 +128,38 @@ export const AdminPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (authLoading) return;
-    if (!user) {
+    const sb = getAdminSupabaseClient();
+    if (!sb) {
       setScreen('auth');
       return;
     }
-    if (!role) return;
-    if (role === 'admin' && accessToken) {
-      void loadLiveAdminData(accessToken);
-    } else {
-      // Non-admin session open in browser -> show Admin sign-in form cleanly
-      setScreen('auth');
-    }
-  }, [authLoading, user, role, accessToken, loadLiveAdminData]);
+
+    let active = true;
+    sb.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      const token = data.session?.access_token || null;
+      adminTokenRef.current = token;
+      if (token) {
+        void loadLiveAdminData(token);
+      } else {
+        setScreen('auth');
+      }
+    });
+
+    const { data: sub } = sb.auth.onAuthStateChange((_event, nextSession) => {
+      if (!active) return;
+      const token = nextSession?.access_token || null;
+      adminTokenRef.current = token;
+      if (!token) {
+        setScreen('auth');
+      }
+    });
+
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
+  }, [loadLiveAdminData]);
 
   const copyText = (text: string) => {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -159,7 +178,7 @@ export const AdminPage: React.FC = () => {
     setLoginError('');
     setLoginBusy(true);
     try {
-      const sb = getSupabaseClient();
+      const sb = getAdminSupabaseClient();
       if (!sb) {
         setLoginError('Authentication service is not configured.');
         return;
@@ -174,13 +193,18 @@ export const AdminPage: React.FC = () => {
       });
       const json = await resp.json();
       if (resp.status === 403) {
+        await sb.auth.signOut({ scope: 'local' });
+        adminTokenRef.current = null;
         setLoginError('That account does not have admin privileges.');
         return;
       }
       if (resp.ok && json?.ok && json.state) {
+        adminTokenRef.current = signInData.session.access_token;
         setState(json.state as AdminState);
         setScreen('shell');
       } else {
+        await sb.auth.signOut({ scope: 'local' });
+        adminTokenRef.current = null;
         setLoginError(json?.error || 'Unable to verify admin privileges.');
       }
     } finally {
@@ -189,7 +213,11 @@ export const AdminPage: React.FC = () => {
   };
 
   const handleSignOut = async () => {
-    await supabaseSignOut();
+    const sb = getAdminSupabaseClient();
+    if (sb) {
+      await sb.auth.signOut({ scope: 'local' });
+    }
+    adminTokenRef.current = null;
     setConfirmSpec(null);
     setTempPwInfo(null);
     setDetailDermId(null);

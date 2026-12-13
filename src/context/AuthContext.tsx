@@ -111,14 +111,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loginModalInitialTab, setLoginModalInitialTab] = useState<'patient' | 'provider'>('patient');
   const [loginModalInitialView, setLoginModalInitialView] = useState<'signin' | 'signup'>('signin');
 
-  const fetchPortalWithToken = useCallback(async (token: string | null) => {
+  const fetchPortalWithToken = useCallback(async (token: string | null): Promise<UserRole | null> => {
     if (!token) {
       setRole(null);
       setMustChangePassword(false);
       setCreditsRemaining(0);
       setSubmissions([]);
       setProfilePii(null);
-      return;
+      return null;
     }
 
     try {
@@ -127,20 +127,40 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
       if (!resp.ok) {
         setRole((prev) => prev || 'patient');
-        return;
+        return 'patient';
       }
       const data = await resp.json();
       if (data && data.ok) {
-        setRole((data.user?.role as UserRole) || 'patient');
+        const detectedRole = (data.user?.role as UserRole) || 'patient';
+        // Admin sessions live strictly inside /admin's isolated auth client —
+        // clear any stale admin token from the public site client so "/" stays clean.
+        if (detectedRole === 'admin') {
+          const sb = getSupabaseClient();
+          if (sb) {
+            await sb.auth.signOut({ scope: 'local' });
+          }
+          setSession(null);
+          setUser(null);
+          setRole(null);
+          setMustChangePassword(false);
+          setCreditsRemaining(0);
+          setSubmissions([]);
+          setProfilePii(null);
+          return 'admin';
+        }
+        setRole(detectedRole);
         setMustChangePassword(Boolean(data.user?.mustChangePassword));
         setCreditsRemaining(typeof data.creditsRemaining === 'number' ? data.creditsRemaining : 0);
         setSubmissions(Array.isArray(data.submissions) ? data.submissions : []);
         setProfilePii(data.profilePii || null);
+        return detectedRole;
       } else {
         setRole((prev) => prev || 'patient');
+        return 'patient';
       }
     } catch {
       setRole((prev) => prev || 'patient');
+      return 'patient';
     }
   }, []);
 
@@ -212,7 +232,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (data.session?.access_token) {
       setSession(data.session);
       setUser(data.session.user);
-      await fetchPortalWithToken(data.session.access_token);
+      const detectedRole = await fetchPortalWithToken(data.session.access_token);
+      if (detectedRole === 'admin') {
+        return { ok: false, error: 'Administrator accounts sign in separately at /admin.' };
+      }
     }
     return { ok: true };
   }, [fetchPortalWithToken]);
@@ -387,7 +410,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signOut = useCallback(async () => {
     const sb = getSupabaseClient();
     if (sb) {
-      await sb.auth.signOut();
+      await sb.auth.signOut({ scope: 'local' });
     }
     setSession(null);
     setUser(null);

@@ -137,11 +137,6 @@ export const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
                     Dermatologist Dashboard
                   </Link>
                 )}
-                {role === 'admin' && (
-                  <Link to="/admin" className="btn-primary" title="Admin Console">
-                    Admin Console
-                  </Link>
-                )}
                 <button type="button" className="btn-ghost" onClick={() => void signOut()} title="Sign out">
                   Sign Out
                 </button>
@@ -284,16 +279,6 @@ export const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
                     style={{ padding: '0.55rem 1rem', fontSize: '0.875rem' }}
                   >
                     Dermatologist Dashboard
-                  </Link>
-                )}
-                {role === 'admin' && (
-                  <Link
-                    to="/admin"
-                    className="btn-primary"
-                    onClick={() => setMobileDrawerOpen(false)}
-                    style={{ padding: '0.55rem 1rem', fontSize: '0.875rem' }}
-                  >
-                    Admin Console
                   </Link>
                 )}
                 <button
