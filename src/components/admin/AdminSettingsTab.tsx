@@ -25,11 +25,11 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
         <div className="adm-card-header">
           <h2 className="adm-card-title" style={{ fontSize: '1rem' }}>
             {demoMode && <span className="adm-text-destructive" style={{ display: 'inline-flex' }}>{AdminIcons.alertLg}</span>}
-            Environment Mode
+            Demo Mode
           </h2>
           <p className="adm-card-desc">
-            In Demo mode, you can delete dermatologists, submissions, and other data. Live mode disables all destructive
-            actions.
+            When Demo Mode is ON, test payments, test accounts, and record deletion are enabled. Turning it OFF switches
+            to Live Mode and disables destructive delete actions.
           </p>
         </div>
         <div className="adm-card-body">
@@ -38,7 +38,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
               id="set-demo-sw"
               checked={demoMode}
               danger
-              label="Environment Mode"
+              label="Demo Mode"
               onToggle={onToggleDemoMode}
             />
             <label
@@ -50,7 +50,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
                 fontWeight: demoMode ? 600 : 500
               }}
             >
-              {demoMode ? 'Demo Mode' : 'Live Mode'}
+              {demoMode ? 'Demo Mode (ON)' : 'Live Mode (OFF)'}
             </label>
           </div>
         </div>
