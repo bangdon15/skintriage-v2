@@ -9,7 +9,11 @@ declare global {
 }
 
 interface StripeElements {
-  create: (type: string, options?: Record<string, unknown>) => { mount: (selector: string | HTMLElement) => void; unmount?: () => void };
+  create: (type: string, options?: Record<string, unknown>) => {
+    mount: (selector: string | HTMLElement) => void;
+    unmount?: () => void;
+    on?: (event: string, handler: () => void) => void;
+  };
 }
 
 interface StripeInstance {
@@ -322,10 +326,9 @@ export const SubmitPage: React.FC = () => {
 
   // Checkout modal & Stripe state
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutExistingCredits, setCheckoutExistingCredits] = useState(0);
   const [reopenCheckoutAfterLogin, setReopenCheckoutAfterLogin] = useState(false);
-  const [payMethod, setPayMethod] = useState<'Card' | 'Cash App Pay' | 'Amazon Pay'>('Card');
-  const [mockCountry, setMockCountry] = useState('US');
   const [stripeElementActive, setStripeElementActive] = useState(false);
   const [stripeBanner, setStripeBanner] = useState<{ text: string; tone: 'info' | 'warn' | 'error' } | null>(null);
   const [stripeError, setStripeError] = useState('');
@@ -333,13 +336,7 @@ export const SubmitPage: React.FC = () => {
   const [backendDemoMode, setBackendDemoMode] = useState(true);
   const stripeMountRef = useRef<HTMLDivElement>(null);
   const activeCheckoutRef = useRef<ActiveStripeCheckout | null>(null);
-
-  const [cardNumber, setCardNumber] = useState('');
-  const [cardExp, setCardExp] = useState('');
-  const [cardCvc, setCardCvc] = useState('');
-  const [linkEmail, setLinkEmail] = useState('');
-  const [linkPhone, setLinkPhone] = useState('');
-  const [linkName, setLinkName] = useState('');
+  const canUsePrepaidCredit = Boolean(user && creditsRemaining > 0);
 
   // Detect ?followup=ST-XXXX or ?retake=ST-XXXX query context
   useEffect(() => {
@@ -668,10 +665,18 @@ export const SubmitPage: React.FC = () => {
     if (reopenCheckoutAfterLogin && user && role === 'patient') {
       setReopenCheckoutAfterLogin(false);
       setCheckoutOpen(true);
-      void initializeCheckoutSession(generatedReqId);
+      if (creditsRemaining > 0) {
+        activeCheckoutRef.current = null;
+        setStripeElementActive(false);
+        setCheckoutLoading(false);
+        setStripeBanner(null);
+        setStripeError('');
+      } else {
+        void initializeCheckoutSession(generatedReqId);
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reopenCheckoutAfterLogin, user, role]);
+  }, [reopenCheckoutAfterLogin, user, role, creditsRemaining]);
 
   const initializeCheckoutSession = async (reqId: string) => {
     activeCheckoutRef.current = null;
@@ -680,6 +685,7 @@ export const SubmitPage: React.FC = () => {
     setStripeBanner(null);
     setCheckoutExistingCredits(0);
     setPaySubmitting(false);
+    setCheckoutLoading(true);
     if (stripeMountRef.current) stripeMountRef.current.innerHTML = '';
 
     try {
@@ -705,10 +711,22 @@ export const SubmitPage: React.FC = () => {
           layout: 'tabs',
           paymentMethodOrder: ['card', 'cashapp', 'amazon_pay']
         });
+
+        let readyHandled = false;
+        const finishReady = () => {
+          if (readyHandled) return;
+          readyHandled = true;
+          setCheckoutLoading(false);
+        };
+        paymentElement.on?.('ready', finishReady);
+        window.setTimeout(finishReady, 2200);
+
         setStripeElementActive(true);
         requestAnimationFrame(() => {
           if (stripeMountRef.current) {
             paymentElement.mount(stripeMountRef.current);
+          } else {
+            finishReady();
           }
         });
 
@@ -730,19 +748,21 @@ export const SubmitPage: React.FC = () => {
       }
 
       setStripeElementActive(false);
+      setCheckoutLoading(false);
       if (data.demoMode) {
         setStripeBanner({
-          text: 'Demo preview active · Add Stripe Test keys to .env to connect real test checkout.',
+          text: 'Demo preview active · Add Stripe Test keys to connect test checkout.',
           tone: 'warn'
         });
       } else {
         setStripeBanner({
-          text: data.error || 'Live Stripe keys are not configured yet.',
+          text: data.error || 'Payment checkout is not configured yet.',
           tone: 'error'
         });
       }
     } catch {
       setStripeElementActive(false);
+      setCheckoutLoading(false);
       setStripeError('Unable to initialize payment right now. Please try again.');
     }
   };
@@ -797,7 +817,16 @@ export const SubmitPage: React.FC = () => {
           return;
         }
         setCheckoutOpen(true);
-        initializeCheckoutSession(reqId);
+        if (user && creditsRemaining > 0) {
+          // Signed-in consumer already has prepaid credits — skip Stripe payment options completely
+          activeCheckoutRef.current = null;
+          setStripeElementActive(false);
+          setCheckoutLoading(false);
+          setStripeBanner(null);
+          setStripeError('');
+        } else {
+          void initializeCheckoutSession(reqId);
+        }
       }
     }, 650);
   };
@@ -1853,6 +1882,7 @@ export const SubmitPage: React.FC = () => {
                 type="button"
                 onClick={() => {
                   setCheckoutOpen(false);
+                  setCheckoutLoading(false);
                   setStripeElementActive(false);
                   setStripeError('');
                   activeCheckoutRef.current = null;
@@ -1862,300 +1892,254 @@ export const SubmitPage: React.FC = () => {
               >
                 ×
               </button>
-              <h2 id="checkout-title" style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--brand-navy-900)', margin: '0 0 0.25rem' }}>
-                Complete Your Screening
-              </h2>
-              <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: 0 }}>
-                <strong>$9.99</strong> for <strong>5 screening submissions</strong> — use them anytime.
-              </p>
+              {canUsePrepaidCredit ? (
+                <>
+                  <h2 id="checkout-title" style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--brand-navy-900)', margin: '0 0 0.25rem' }}>
+                    Use 1 Prepaid Credit
+                  </h2>
+                  <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: 0 }}>
+                    No payment needed today — covered by your existing screening bundle.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h2 id="checkout-title" style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--brand-navy-900)', margin: '0 0 0.25rem' }}>
+                    Complete Your Screening
+                  </h2>
+                  <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: 0 }}>
+                    <strong>$9.99</strong> for <strong>5 screening submissions</strong> — use them anytime.
+                  </p>
+                </>
+              )}
             </div>
 
             <div className="checkout-modal-body">
-              <div className="checkout-summary-box">
-                <div>
-                  <div style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--text-primary)' }}>Screening package</div>
-                  <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>5 submissions · sold as a bundle only</div>
-                </div>
-                <div style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--brand-navy-900)' }}>$9.99</div>
-              </div>
-
-              {user && creditsRemaining > 0 && (
-                <div
-                  style={{
-                    marginBottom: '0.9rem',
-                    padding: '0.75rem 0.9rem',
-                    borderRadius: '10px',
-                    background: '#F0FDFA',
-                    border: '1px solid #99F6E4',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    gap: '0.75rem',
-                    flexWrap: 'wrap'
-                  }}
-                >
-                  <div>
-                    <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#0F766E' }}>
-                      {creditsRemaining} screening credit{creditsRemaining === 1 ? '' : 's'} available
+              {canUsePrepaidCredit ? (
+                <div id="credit-only-checkout">
+                  <div
+                    className="credit-summary-box"
+                    style={{
+                      padding: '1rem 1.1rem',
+                      borderRadius: '12px',
+                      background: '#F0FDFA',
+                      border: '1.5px solid #99F6E4',
+                      marginBottom: '1rem'
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem', fontSize: '0.88rem', color: '#115E59' }}>
+                      <span>Prepaid credits available</span>
+                      <strong style={{ color: '#0F766E' }}>
+                        {creditsRemaining} credit{creditsRemaining === 1 ? '' : 's'}
+                      </strong>
                     </div>
-                    <div style={{ fontSize: '0.73rem', color: '#115E59' }}>
-                      Use 1 prepaid credit — no charge today.
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem', fontSize: '0.88rem', color: '#115E59' }}>
+                      <span>Used for this screening</span>
+                      <strong style={{ color: '#0F766E' }}>-1 credit</strong>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', fontSize: '0.88rem', color: '#115E59' }}>
+                      <span>Remaining after submission</span>
+                      <strong style={{ color: '#0F766E' }}>
+                        {Math.max(0, creditsRemaining - 1)} credit{creditsRemaining - 1 === 1 ? '' : 's'}
+                      </strong>
+                    </div>
+                    <div
+                      style={{
+                        borderTop: '1px solid #99F6E4',
+                        paddingTop: '0.7rem',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center'
+                      }}
+                    >
+                      <span style={{ fontSize: '0.92rem', fontWeight: 700, color: '#003858' }}>Total due today</span>
+                      <span style={{ fontSize: '1.15rem', fontWeight: 800, color: '#059669' }}>$0.00</span>
                     </div>
                   </div>
+
+                  {stripeError && (
+                    <p id="stripe-error-message" role="alert" style={{ color: '#DC2626', fontSize: '0.84rem', fontWeight: 600, textAlign: 'center', margin: '0 0 0.75rem' }}>
+                      {stripeError}
+                    </p>
+                  )}
+
                   <button
                     type="button"
+                    id="use-credit-submit-btn"
                     disabled={paySubmitting}
                     onClick={async () => {
+                      setStripeError('');
                       setPaySubmitting(true);
                       await completeScreeningSubmission(null);
                       setPaySubmitting(false);
                     }}
                     className="btn-primary"
-                    style={{ padding: '0.45rem 0.85rem', fontSize: '0.78rem', borderRadius: '8px' }}
+                    style={{
+                      width: '100%',
+                      justifyContent: 'center',
+                      padding: '0.92rem',
+                      fontSize: '0.98rem',
+                      gap: '0.5rem'
+                    }}
                   >
-                    {paySubmitting ? 'Submitting...' : 'Use 1 Credit & Submit'}
+                    {paySubmitting && (
+                      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="9.5" stroke="#FFFFFF" strokeOpacity="0.3" strokeWidth="3" />
+                        <path d="M12 2.5a9.5 9.5 0 0 1 9.5 9.5" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round">
+                          <animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.75s" repeatCount="indefinite" />
+                        </path>
+                      </svg>
+                    )}
+                    <span>{paySubmitting ? 'Encrypting & submitting...' : 'Confirm & Submit (Use 1 Credit · $0)'}</span>
                   </button>
-                </div>
-              )}
 
-              {!user && checkoutExistingCredits > 0 && (
-                <div
-                  style={{
-                    marginBottom: '0.9rem',
-                    padding: '0.8rem 0.95rem',
-                    borderRadius: '10px',
-                    background: '#F0F9FF',
-                    border: '1px solid #7DD3FC',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '0.6rem'
-                  }}
-                >
-                  <div>
-                    <div style={{ fontSize: '0.83rem', fontWeight: 700, color: '#0C4A6E' }}>
-                      You already have {checkoutExistingCredits} prepaid credit{checkoutExistingCredits === 1 ? '' : 's'} on {email.trim()}
+                  <p style={{ fontSize: '0.76rem', color: 'var(--text-muted)', textAlign: 'center', margin: '0.8rem 0 0', lineHeight: 1.45 }}>
+                    No card is charged today. Payment options only appear once all prepaid credits are used.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <div className="checkout-summary-box">
+                    <div>
+                      <div style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--text-primary)' }}>Screening package</div>
+                      <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>5 submissions · sold as a bundle only</div>
                     </div>
-                    <div style={{ fontSize: '0.75rem', color: '#075985', marginTop: '0.2rem', lineHeight: 1.45 }}>
-                      Sign in to use 1 prepaid credit ($0 today) instead of buying another $9.99 5-pack. Paying again adds +5 more credits to your balance.
-                    </div>
+                    <div style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--brand-navy-900)' }}>$9.99</div>
                   </div>
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCheckoutOpen(false);
-                        setStripeElementActive(false);
-                        setReopenCheckoutAfterLogin(true);
-                        activeCheckoutRef.current = null;
-                        openLoginModal({ tab: 'patient', view: 'signin' });
+
+                  {!user && checkoutExistingCredits > 0 && (
+                    <div
+                      style={{
+                        marginBottom: '0.9rem',
+                        padding: '0.8rem 0.95rem',
+                        borderRadius: '10px',
+                        background: '#F0F9FF',
+                        border: '1px solid #7DD3FC',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '0.6rem'
                       }}
-                      className="btn-primary"
-                      style={{ padding: '0.45rem 0.9rem', fontSize: '0.78rem', borderRadius: '8px' }}
                     >
-                      Sign In to Use 1 Credit ($0)
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {stripeBanner && (
-                <div
-                  id="stripe-mode-banner"
-                  style={{
-                    marginBottom: '0.85rem',
-                    padding: '0.5rem 0.75rem',
-                    borderRadius: '8px',
-                    fontSize: '0.78rem',
-                    fontWeight: 600,
-                    background:
-                      stripeBanner.tone === 'info' ? '#F0F9FF' : stripeBanner.tone === 'warn' ? '#FFFBEB' : '#FEF2F2',
-                    border:
-                      stripeBanner.tone === 'info'
-                        ? '1px solid #BAE6FD'
-                        : stripeBanner.tone === 'warn'
-                        ? '1px solid #FDE68A'
-                        : '1px solid #FECACA',
-                    color: stripeBanner.tone === 'info' ? '#0369A1' : stripeBanner.tone === 'warn' ? '#92400E' : '#991B1B'
-                  }}
-                >
-                  {stripeBanner.text}
-                </div>
-              )}
-
-              <form id="checkout-form" onSubmit={handlePaymentSubmit}>
-                <div
-                  ref={stripeMountRef}
-                  id="stripe-payment-element"
-                  style={{ display: stripeElementActive ? 'block' : 'none', marginBottom: '0.9rem' }}
-                />
-
-                {!stripeElementActive && (
-                  <div id="mock-payment-fields">
-                    <div className="pay-method-tabs" style={{ marginTop: 0 }}>
-                      <button type="button" className={`pay-method-tab ${payMethod === 'Card' ? 'active' : ''}`} onClick={() => setPayMethod('Card')}>
-                        <svg aria-hidden="true" width="20" height="14" viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <rect width="20" height="14" rx="2.5" fill="#0074D4" />
-                          <rect y="3" width="20" height="2.6" fill="#005299" />
-                          <rect x="2.5" y="8.6" width="5" height="2" rx="0.8" fill="#FFFFFF" fillOpacity="0.85" />
-                        </svg>
-                        <span>Card</span>
-                      </button>
-                      <button type="button" className={`pay-method-tab ${payMethod === 'Cash App Pay' ? 'active' : ''}`} onClick={() => setPayMethod('Cash App Pay')}>
-                        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <rect width="18" height="18" rx="4.5" fill="#00D632" />
-                          <path d="M9.6 4.4V5.3C10.7 5.5 11.4 6.1 11.5 7.1H10.1C10 6.6 9.6 6.3 9 6.3C8.3 6.3 7.9 6.6 7.9 7.1C7.9 7.6 8.3 7.8 9.3 8.1C10.7 8.4 11.6 9 11.6 10.3C11.6 11.4 10.8 12.2 9.6 12.4V13.4H8.5V12.4C7.3 12.2 6.5 11.5 6.4 10.4H7.8C7.9 11 8.4 11.3 9.1 11.3C9.8 11.3 10.2 11 10.2 10.4C10.2 9.9 9.8 9.6 8.8 9.4C7.4 9 6.5 8.5 6.5 7.2C6.5 6.1 7.3 5.4 8.5 5.2V4.4H9.6Z" fill="#FFFFFF" />
-                        </svg>
-                        <span>Cash App Pay</span>
-                      </button>
-                      <button type="button" className={`pay-method-tab ${payMethod === 'Amazon Pay' ? 'active' : ''}`} onClick={() => setPayMethod('Amazon Pay')}>
-                        <svg aria-hidden="true" width="30" height="18" viewBox="0 0 30 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <rect x="0.5" y="0.5" width="29" height="17" rx="3" fill="#FFFFFF" stroke="#E2E8F0" />
-                          <text x="15" y="10.4" textAnchor="middle" fill="#232F3E" fontFamily="Arial, Helvetica, sans-serif" fontSize="7.8" fontWeight="800" letterSpacing="-0.3">pay</text>
-                          <path d="M8.5 12.9C12.2 14.9 17.5 14.9 21.1 12.7" stroke="#FF9900" strokeWidth="1.35" strokeLinecap="round" />
-                          <path d="M20.1 12.2L21.7 12.5L21 14" stroke="#FF9900" strokeWidth="1.15" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                        <span>Amazon Pay</span>
-                      </button>
+                      <div>
+                        <div style={{ fontSize: '0.83rem', fontWeight: 700, color: '#0C4A6E' }}>
+                          You already have {checkoutExistingCredits} prepaid credit{checkoutExistingCredits === 1 ? '' : 's'} on {email.trim()}
+                        </div>
+                        <div style={{ fontSize: '0.75rem', color: '#075985', marginTop: '0.2rem', lineHeight: 1.45 }}>
+                          Sign in to use 1 prepaid credit ($0 today) instead of buying another $9.99 5-pack.
+                        </div>
+                      </div>
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCheckoutOpen(false);
+                            setCheckoutLoading(false);
+                            setStripeElementActive(false);
+                            setReopenCheckoutAfterLogin(true);
+                            activeCheckoutRef.current = null;
+                            openLoginModal({ tab: 'patient', view: 'signin' });
+                          }}
+                          className="btn-primary"
+                          style={{ padding: '0.45rem 0.9rem', fontSize: '0.78rem', borderRadius: '8px' }}
+                        >
+                          Sign In to Use 1 Credit ($0)
+                        </button>
+                      </div>
                     </div>
+                  )}
 
-                    <div style={{ fontSize: '0.82rem', color: '#0074D4', fontWeight: 600, marginBottom: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
-                      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="#00D66F" stroke="#00D66F" strokeWidth="1.5">
-                        <rect x="4" y="10" width="16" height="11" rx="2.5" />
-                        <path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#00D66F" strokeWidth="2.2" />
-                      </svg>
-                      <span>Secure, fast checkout with Link</span>
-                      <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0074D4" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="m6 9 6 6 6-6" />
-                      </svg>
+                  {stripeBanner && (
+                    <div
+                      id="stripe-mode-banner"
+                      style={{
+                        marginBottom: '0.85rem',
+                        padding: '0.5rem 0.75rem',
+                        borderRadius: '8px',
+                        fontSize: '0.78rem',
+                        fontWeight: 600,
+                        background:
+                          stripeBanner.tone === 'info' ? '#F0F9FF' : stripeBanner.tone === 'warn' ? '#FFFBEB' : '#FEF2F2',
+                        border:
+                          stripeBanner.tone === 'info'
+                            ? '1px solid #BAE6FD'
+                            : stripeBanner.tone === 'warn'
+                            ? '1px solid #FDE68A'
+                            : '1px solid #FECACA',
+                        color: stripeBanner.tone === 'info' ? '#0369A1' : stripeBanner.tone === 'warn' ? '#92400E' : '#991B1B'
+                      }}
+                    >
+                      {stripeBanner.text}
                     </div>
+                  )}
 
-                    {payMethod === 'Card' && (
-                      <div id="card-fields-wrap">
-                        <div className="form-group" style={{ marginBottom: '0.75rem' }}>
-                          <label className="form-label" htmlFor="card-number" style={{ fontSize: '0.82rem' }}>Card number</label>
-                          <div className="card-input-wrap">
-                            <input
-                              type="text"
-                              id="card-number"
-                              className="form-input"
-                              placeholder="1234 1234 1234 1234"
-                              maxLength={19}
-                              style={{ paddingRight: '138px' }}
-                              required
-                              value={cardNumber}
-                              onChange={(e) => setCardNumber(e.target.value)}
-                            />
-                            <div className="card-brand-badges" aria-hidden="true">
-                              <svg width="28" height="18" viewBox="0 0 28 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <rect width="28" height="18" rx="3" fill="#252525" />
-                                <circle cx="11.2" cy="9" r="4.8" fill="#EB001B" />
-                                <circle cx="16.8" cy="9" r="4.8" fill="#F79E1B" />
-                                <path d="M14 5.13A4.78 4.78 0 0 1 15.8 9c0 1.56-.75 2.95-1.8 3.87A4.78 4.78 0 0 1 12.2 9c0-1.56.75-2.95 1.8-3.87Z" fill="#FF5F00" />
-                              </svg>
-                              <svg width="28" height="18" viewBox="0 0 28 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <rect width="28" height="18" rx="3" fill="#1434CB" />
-                                <path d="M11.6 12.2H9.9L11 5.8H12.7L11.6 12.2ZM8.6 5.8L7 10.2L6.8 9.2L6.2 6.4C6.1 6 5.8 5.8 5.4 5.8H2.8L2.7 6C3.4 6.2 4 6.5 4.4 6.8L5.9 12.2H7.7L10.4 5.8H8.6ZM21.8 12.2H23.4L22 5.8H20.6C20.2 5.8 19.9 6 19.8 6.3L17.3 12.2H19.1L19.5 11.2H21.6L21.8 12.2ZM20 9.8L20.9 7.5L21.4 9.8H20ZM17.3 7.3L17.6 5.9C17 5.7 16.3 5.6 15.6 5.6C13.9 5.6 12.7 6.5 12.7 7.7C12.7 8.6 13.5 9.1 14.2 9.4C14.8 9.7 15.1 9.9 15.1 10.2C15.1 10.6 14.5 10.8 14 10.8C13.3 10.8 12.8 10.6 12.3 10.4L12 11.9C12.6 12.1 13.3 12.3 14.1 12.3C15.9 12.3 17.1 11.4 17.1 10.1C17.1 9.1 16.4 8.6 15.5 8.2C14.9 7.9 14.6 7.7 14.6 7.4C14.6 7.1 15 6.8 15.7 6.8C16.3 6.8 16.8 6.9 17.3 7.3Z" fill="#FFFFFF" />
-                              </svg>
-                              <svg width="28" height="18" viewBox="0 0 28 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <rect width="28" height="18" rx="3" fill="#016FD0" />
-                                <text x="14" y="8.2" textAnchor="middle" fill="#FFFFFF" fontFamily="Arial, Helvetica, sans-serif" fontSize="4.3" fontWeight="900" letterSpacing="0.15">AMERICAN</text>
-                                <text x="14" y="13.2" textAnchor="middle" fill="#FFFFFF" fontFamily="Arial, Helvetica, sans-serif" fontSize="4.3" fontWeight="900" letterSpacing="0.15">EXPRESS</text>
-                              </svg>
-                              <svg width="28" height="18" viewBox="0 0 28 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <rect x="0.5" y="0.5" width="27" height="17" rx="2.5" fill="#FFFFFF" stroke="#E2E8F0" />
-                                <path d="M2.2 4.5C2.2 3.1 3.3 2 4.7 2H9.2V13.5C9.2 14.9 8.1 16 6.7 16H2.2V4.5Z" fill="#0E4C96" />
-                                <path d="M10.5 4.5C10.5 3.1 11.6 2 13 2H17.5V13.5C17.5 14.9 16.4 16 15 16H10.5V4.5Z" fill="#E0002B" />
-                                <path d="M18.8 4.5C18.8 3.1 19.9 2 21.3 2H25.8V13.5C25.8 14.9 24.7 16 23.3 16H18.8V4.5Z" fill="#00A94F" />
-                                <text x="5.7" y="11" textAnchor="middle" fill="#FFFFFF" fontFamily="Arial, sans-serif" fontSize="6" fontWeight="900">J</text>
-                                <text x="14" y="11" textAnchor="middle" fill="#FFFFFF" fontFamily="Arial, sans-serif" fontSize="6" fontWeight="900">C</text>
-                                <text x="22.3" y="11" textAnchor="middle" fill="#FFFFFF" fontFamily="Arial, sans-serif" fontSize="6" fontWeight="900">B</text>
-                              </svg>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="form-grid-2" style={{ gap: '0.75rem', marginBottom: '0.75rem' }}>
-                          <div>
-                            <label className="form-label" htmlFor="card-exp" style={{ fontSize: '0.82rem' }}>Expiration date</label>
-                            <input type="text" id="card-exp" className="form-input" placeholder="MM / YY" maxLength={7} required value={cardExp} onChange={(e) => setCardExp(e.target.value)} />
-                          </div>
-                          <div>
-                            <label className="form-label" htmlFor="card-cvc" style={{ fontSize: '0.82rem' }}>Security code</label>
-                            <div className="card-input-wrap">
-                              <input type="text" id="card-cvc" className="form-input" placeholder="CVC" maxLength={4} style={{ paddingRight: '42px' }} required value={cardCvc} onChange={(e) => setCardCvc(e.target.value)} />
-                              <div className="card-brand-badges" aria-hidden="true">
-                                <svg width="24" height="16" viewBox="0 0 24 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                  <rect x="0.75" y="0.75" width="22.5" height="14.5" rx="2.25" stroke="#94A3B8" strokeWidth="1.3" />
-                                  <rect x="1" y="3.5" width="22" height="2.8" fill="#CBD5E1" />
-                                  <text x="15.5" y="12.5" textAnchor="middle" fill="#64748B" fontFamily="monospace" fontSize="5.5" fontWeight="700">123</text>
-                                </svg>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="form-group" style={{ marginBottom: '0.9rem' }}>
-                          <label className="form-label" htmlFor="card-country" style={{ fontSize: '0.82rem' }}>Country</label>
-                          <select id="card-country" className="form-input" value={mockCountry} onChange={(e) => setMockCountry(e.target.value)}>
-                            <option value="US">United States</option>
-                            <option value="PH">Philippines</option>
-                            <option value="CA">Canada</option>
-                          </select>
-                        </div>
+                  <form id="checkout-form" onSubmit={handlePaymentSubmit}>
+                    {checkoutLoading && (
+                      <div
+                        role="status"
+                        aria-live="polite"
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '0.65rem',
+                          padding: '2rem 1rem',
+                          marginBottom: '0.9rem',
+                          borderRadius: '10px',
+                          background: '#F8FAFC',
+                          border: '1px solid var(--border-light)'
+                        }}
+                      >
+                        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none">
+                          <circle cx="12" cy="12" r="9.5" stroke="#006890" strokeOpacity="0.2" strokeWidth="3" />
+                          <path d="M12 2.5a9.5 9.5 0 0 1 9.5 9.5" stroke="#006890" strokeWidth="3" strokeLinecap="round">
+                            <animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.75s" repeatCount="indefinite" />
+                          </path>
+                        </svg>
+                        <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--brand-navy-900)' }}>
+                          Loading secure checkout...
+                        </span>
                       </div>
                     )}
 
-                    <div style={{ border: '1px solid var(--border-light)', borderRadius: '10px', padding: '0.9rem', marginBottom: '1rem', background: '#FAFCFE' }}>
-                      <span style={{ display: 'inline-block', fontSize: '0.68rem', fontWeight: 600, color: 'var(--text-muted)', border: '1px solid var(--border-light)', borderRadius: '4px', padding: '1px 6px', marginBottom: '0.35rem', background: '#FFFFFF' }}>
-                        Optional
-                      </span>
-                      <p style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-primary)', margin: '0 0 0.65rem' }}>
-                        Save my information for faster checkout
+                    <div
+                      ref={stripeMountRef}
+                      id="stripe-payment-element"
+                      style={{
+                        display: stripeElementActive ? 'block' : 'none',
+                        marginBottom: checkoutLoading ? 0 : '0.9rem',
+                        opacity: checkoutLoading ? 0 : 1,
+                        height: checkoutLoading ? '1px' : 'auto',
+                        overflow: checkoutLoading ? 'hidden' : 'visible',
+                        transition: 'opacity 0.18s ease'
+                      }}
+                    />
+
+                    {stripeError && (
+                      <p id="stripe-error-message" role="alert" style={{ color: '#DC2626', fontSize: '0.84rem', fontWeight: 600, textAlign: 'center', margin: '0 0 0.75rem' }}>
+                        {stripeError}
                       </p>
-                      <div className="form-group" style={{ marginBottom: '0.6rem' }}>
-                        <label className="form-label" htmlFor="link-email" style={{ fontSize: '0.78rem' }}>Email</label>
-                        <input type="email" id="link-email" className="form-input" placeholder="you@example.com" value={linkEmail} onChange={(e) => setLinkEmail(e.target.value)} />
-                      </div>
-                      <div className="form-group" style={{ marginBottom: '0.6rem' }}>
-                        <label className="form-label" htmlFor="link-phone" style={{ fontSize: '0.78rem' }}>Mobile number</label>
-                        <input type="tel" id="link-phone" className="form-input" placeholder="(555) 123-4567" value={linkPhone} onChange={(e) => setLinkPhone(e.target.value)} />
-                      </div>
-                      <div className="form-group" style={{ marginBottom: '0.55rem' }}>
-                        <label className="form-label" htmlFor="link-name" style={{ fontSize: '0.78rem' }}>Full name</label>
-                        <input type="text" id="link-name" className="form-input" placeholder="First and last name" value={linkName} onChange={(e) => setLinkName(e.target.value)} />
-                      </div>
-                      <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', lineHeight: 1.45, margin: 0 }}>
-                        <strong style={{ color: '#475569' }}>link</strong> · By providing phone number and email, you
-                        agree to create an account subject to Link&apos;s{' '}
-                        <Link to="/terms" style={{ color: 'var(--text-secondary)', textDecoration: 'underline' }}>Terms</Link> and{' '}
-                        <Link to="/privacy" style={{ color: 'var(--text-secondary)', textDecoration: 'underline' }}>Privacy Policy</Link>.
-                      </p>
+                    )}
+
+                    <button
+                      type="submit"
+                      id="pay-now-btn"
+                      className="btn-primary"
+                      disabled={checkoutLoading || paySubmitting || (!stripeElementActive && !backendDemoMode)}
+                      style={{ width: '100%', justifyContent: 'center', padding: '0.9rem', fontSize: '0.98rem' }}
+                    >
+                      {checkoutLoading ? 'Loading checkout...' : paySubmitting ? 'Processing payment...' : 'Pay $9.99'}
+                    </button>
+
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.75rem' }}>
+                      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                      </svg>
+                      <span>Secure payment processed by Stripe</span>
                     </div>
-                  </div>
-                )}
-
-                {stripeError && (
-                  <p id="stripe-error-message" role="alert" style={{ color: '#DC2626', fontSize: '0.84rem', fontWeight: 600, textAlign: 'center', margin: '0 0 0.75rem' }}>
-                    {stripeError}
-                  </p>
-                )}
-
-                <button
-                  type="submit"
-                  id="pay-now-btn"
-                  className="btn-primary"
-                  disabled={paySubmitting || (!stripeElementActive && !backendDemoMode)}
-                  style={{ width: '100%', justifyContent: 'center', padding: '0.9rem', fontSize: '0.98rem' }}
-                >
-                  {paySubmitting ? 'Processing payment...' : 'Pay $9.99'}
-                </button>
-
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.75rem' }}>
-                  <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                  </svg>
-                  <span>Secure payment processed by Stripe</span>
-                </div>
-              </form>
+                  </form>
+                </>
+              )}
             </div>
           </div>
         </div>
