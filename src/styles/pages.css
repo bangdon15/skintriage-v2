@@ -85,6 +85,9 @@
   margin-bottom: 1rem;
   text-align: center;
 }
+.about-heading-row svg {
+  flex-shrink: 0;
+}
 .about-heading-row h2 {
   font-size: 1.95rem;
   font-weight: 800;
@@ -208,6 +211,18 @@
   color: var(--brand-navy-900);
 }
 @media (max-width: 720px) {
+  .about-heading-row {
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .about-heading-row svg {
+    width: 28px;
+    height: 28px;
+  }
+  .about-heading-row h2 {
+    font-size: 1.65rem;
+    line-height: 1.25;
+  }
   .about-stat-grid-2,
   .about-check-grid,
   .about-pillars-4 {

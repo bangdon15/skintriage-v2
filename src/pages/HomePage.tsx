@@ -110,7 +110,7 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', margin: '1.35rem auto 0', lineHeight: 1.6, maxWidth: '600px' }}>
+          <p className="hero-value-prop">
             With Skin Triage, a licensed healthcare professional personally reviews your photos — real clinical judgment,
             not just pattern-matching software.
           </p>
@@ -306,7 +306,7 @@ export const HomePage: React.FC = () => {
       {/* MORE OPTIONS WHEN YOU ACT EARLY */}
       <section style={{ padding: '5rem 0', background: 'var(--bg-subtle)', borderTop: '1px solid var(--border-light)', borderBottom: '1px solid var(--border-light)' }}>
         <div className="container" style={{ textAlign: 'center', maxWidth: '960px' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.6rem', marginBottom: '0.85rem' }}>
+          <div className="about-heading-row" style={{ marginBottom: '0.85rem' }}>
             <svg aria-hidden="true" width="26" height="26" color="var(--brand-teal-500)" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
             </svg>
@@ -355,7 +355,7 @@ export const HomePage: React.FC = () => {
         <div className="container early-detection-grid">
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '1rem' }}>
-              <svg aria-hidden="true" width="26" height="26" color="var(--brand-teal-500)" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg aria-hidden="true" width="26" height="26" color="var(--brand-teal-500)" style={{ flexShrink: 0 }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <circle cx="12" cy="12" r="10" />
                 <polyline points="12 6 12 12 16 14" />
               </svg>

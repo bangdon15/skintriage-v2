@@ -623,6 +623,15 @@ img {
   flex-shrink: 0;
 }
 
+.hero-value-prop {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--brand-navy-900);
+  margin: 1.45rem auto 0;
+  line-height: 1.55;
+  max-width: 640px;
+}
+
 .hero-large-text {
   display: flex;
   flex-direction: column;
